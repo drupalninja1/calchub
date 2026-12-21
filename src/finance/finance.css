@@ -9,6 +9,7 @@ a{color:var(--ac)}
   color:white;border-radius:20px;padding:clamp(26px,3vw,42px);margin-bottom:32px;
   position:relative;isolation:isolate;overflow:hidden;box-shadow:0 8px 22px #1032540c}
 .finance-overview h1,.finance-overview h2{font-size:clamp(2rem,3.5vw,2.65rem);letter-spacing:-.045em;margin:0 0 12px}
+.finance-overview h1{font-weight:600;letter-spacing:-.025em}
 .finance-overview p{max-width:620px;margin:0;color:#d9e7f4;line-height:1.65}
 
 

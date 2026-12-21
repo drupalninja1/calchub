@@ -28,6 +28,9 @@
 }
 .site-footer .footer-policy-links a {
   display: inline-flex;
+  flex: none;
+  width: fit-content;
+  max-width: 100%;
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -51,6 +54,9 @@
   text-decoration-color: #73e8d4;
   text-underline-offset: 5px;
   text-decoration-thickness: 2px;
+}
+@media (min-width: 1151px) {
+  .footer-policy-links a {white-space: nowrap;}
 }
 @media (max-width: 1150px) {
   .footer-policy-links {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));}
