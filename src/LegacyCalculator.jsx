@@ -1,3 +1,4 @@
+import { sitePath } from './base.js';
 import MoneyInput from './finance/MoneyInput.jsx';
 import { examples } from './legacy-examples.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -32,7 +33,7 @@ export default function Calculator({ tool, onBack, navigate }) {
   }, [tool, values, revision, ready]);
 
   return <><section className="panel" aria-labelledby="calculator-title">
-    <a className="back" href={categoryUrl(tool.cat)} onClick={e=>{e.preventDefault();onBack();}}>← {categories[tool.cat][1]}</a>
+    <a className="back" href={sitePath(categoryUrl(tool.cat))} onClick={e=>{e.preventDefault();onBack();}}>← {categories[tool.cat][1]}</a>
     <h1 id="calculator-title" ref={heading} tabIndex={-1} style={{ margin: 0 }}><span aria-hidden="true">{tool.ic}</span> {tool.label}</h1>
     <p className="sub" style={{ margin: '2px 0 0' }}>{tool.intro}</p>
     <div className="form">

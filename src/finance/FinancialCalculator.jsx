@@ -1,3 +1,4 @@
+import { sitePath } from '../base.js';
 import MoneyInput from './MoneyInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { defaults, validate } from './schema.js';
@@ -130,7 +131,7 @@ export default function FinancialCalculator({ tool, navigate, onBack, catalog })
   const related = catalog.filter(item => (tool.detailed ? item.cat === tool.cat : item.group === tool.group) && item.id !== tool.id && !item.directory);
   const activeMode = tool.modes.find(item => item.id === active) || tool.modes[0];
   return <div className="financial-page">
-    <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={categoryUrl(tool.cat)} onClick={e=>{e.preventDefault(); onBack();}}>{tool.detailed ? 'Everyday calculators' : tool.health ? 'Fitness & health calculators' : 'Financial calculators'}</a><span aria-hidden="true">/</span><span>{tool.name}</span></nav>
+    <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={sitePath(categoryUrl(tool.cat))} onClick={e=>{e.preventDefault(); onBack();}}>{tool.detailed ? 'Everyday calculators' : tool.health ? 'Fitness & health calculators' : 'Financial calculators'}</a><span aria-hidden="true">/</span><span>{tool.name}</span></nav>
     <div className="detail-heading"><span className="eyebrow">{tool.group}</span><h1 ref={heading} tabIndex={-1}>{tool.name}</h1><p>{tool.intro}</p></div>
     {tool.directory ? <section className="financial-section"><h2>Find your property calculator</h2><p>{guideFor(tool).step}</p><div className="faq-item"><h3>{guideFor(tool).question}</h3><p>{guideFor(tool).answer}</p></div><div className="directory-grid">{related.map(item => <ToolLink tool={item} navigate={navigate} key={item.id}><span>{item.ic}</span><strong>{item.name}</strong><small>{item.desc}</small></ToolLink>)}</div></section> : <div className="detail-layout">
       <div className="detail-primary">

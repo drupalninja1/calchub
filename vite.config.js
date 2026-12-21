@@ -2,7 +2,11 @@ import { defineConfig } from 'vite';
 import { readFile } from 'node:fs/promises';
 import { cards, aliases } from './src/catalog.js';
 
-export default defineConfig({
+import { prefix } from './src/base.js';
+
+export default defineConfig(({command,isPreview}) => ({
+  base: command === 'build' || isPreview ? prefix + '/' : '/',
+  define: { __CALCHUB_LOCAL__: JSON.stringify(command === 'serve' && !isPreview) },
   appType:'mpa',
   plugins: [{
     name:'calculator-pages',
@@ -31,4 +35,4 @@ export default defineConfig({
       });
     }
   }]
-});
+}));

@@ -2,9 +2,13 @@ import { createServer } from 'vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import { routes } from '../src/routes.js';
 import { crawlFiles } from '../src/crawl.js';
+import { prefix } from '../src/base.js';
 import { preview } from '../src/seo.js';
 
 const template = await readFile('dist/index.html','utf8');
+if (!template.includes('src="' + prefix + '/assets/') || template.includes('/src/main.jsx')) {
+  throw Error('Expected the compiled Vite entry point under ' + prefix + '/assets/');
+}
 const server = await createServer({ configFile:false, server:{ middlewareMode:true,watch:null,hmr:false }, appType:'custom', optimizeDeps:{noDiscovery:true} });
 try {
   const {render} = await server.ssrLoadModule('/src/prerender.jsx');

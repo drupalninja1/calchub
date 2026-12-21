@@ -1,3 +1,4 @@
+import { sitePath } from './base.js';
 import React from 'react';
 import { renderToString, renderToStaticMarkup } from 'react-dom/server';
 import App from './App.jsx';
@@ -30,7 +31,7 @@ export function render(template,path) {
   const route = byPath.get(path) || resolveRoute(new URL(path,'https://preview.invalid'));
   if (!route) return template.replace(/<script type="module"[^>]*><\/script>/g,'')
     .replace('</head>','<title>Page not found | CalcHub</title><meta name="robots" content="noindex"></head>')
-    .replace('<div id="root"></div>','<main><h1>Page not found</h1><a href="/">Browse calculators</a></main>');
+    .replace('<div id="root"></div>','<main><h1>Page not found</h1><a href="' + sitePath('/') + '">Browse calculators</a></main>');
   const head = renderToStaticMarkup(<Head route={route}/>);
   const body = renderToString(<App initialUrl={route.path} ServerDetail={ServerDetail}/>);
   const calendar = route.family==='age' || route.group==='Pregnancy & fertility' ? ` data-calendar="${new Date().toDateString()}"` : '';

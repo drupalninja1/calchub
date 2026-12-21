@@ -1,3 +1,4 @@
+import { sitePath } from './base.js';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import Sitemap from './Sitemap.jsx';
 import InfoPage from './InfoPage.jsx';
@@ -73,7 +74,7 @@ export default function App({initialUrl, ServerDetail}) {
   useEffect(()=>{
     function sync() {
       const next = resolveRoute(window.location);
-      if (next && next.path !== location.pathname) history.replaceState(null,'',next.path);
+      if (next && sitePath(next.path) !== location.pathname) history.replaceState(null,'',sitePath(next.path));
       setRoute(next);
       setQuery('');
     }
@@ -84,7 +85,7 @@ export default function App({initialUrl, ServerDetail}) {
   },[]);
   useEffect(()=>{ if (route) updateHead(route); },[route]);
   function visit(next) {
-    history.pushState(null,'',next.path);
+    history.pushState(null,'',sitePath(next.path));
     setRoute(next);
     setQuery('');
     window.scrollTo({top:0});
@@ -92,7 +93,7 @@ export default function App({initialUrl, ServerDetail}) {
   const browse = key=>visit(byPath.get(categoryUrl(key)));
   const navigate = id=>visit(byId.get(id));
   const home = ()=>browse('All');
-  if (!route) return <main><h1>Page not found</h1><a href="/">Browse calculators</a></main>;
+  if (!route) return <main><h1>Page not found</h1><a href={sitePath('/')}>Browse calculators</a></main>;
   const Detail = ServerDetail || families[route.family];
   return <>
     <SiteHeader category={route.cat} onCategory={browse} onHome={home} query={query} onSearch={value=>{

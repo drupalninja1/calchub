@@ -1,6 +1,7 @@
 import { preview as start } from 'vite';
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { prefix, sitePath, routePath } from '../src/base.js';
 import { routes, cards, byPath, resolveRoute, categoryUrl } from '../src/routes.js';
 import { origin, preview, imagePath } from '../src/seo.js';
 import { config } from '../src/site-pages.js';
@@ -12,8 +13,8 @@ function one(html,pattern,path) {
   assert.equal(matches.length,1,path+' expected one '+pattern);
   return htmlText(matches[0][1]);
 }
-const server = await start({configFile:false,appType:'mpa',preview:{host:'127.0.0.1',port:0}});
-const base = 'http://127.0.0.1:'+server.httpServer.address().port;
+const server = await start({base:prefix+'/',configFile:false,appType:'mpa',preview:{host:'127.0.0.1',port:0}});
+const base = 'http://127.0.0.1:'+server.httpServer.address().port+prefix;
 async function get(path) {
   const response = await fetch(base+path,{redirect:'manual'});
   assert.equal(response.status,200,path);
@@ -25,6 +26,28 @@ const files = new Set(await readdir('dist/assets'));
 const htmlFiles = (await readdir('dist')).filter(x=>x.endsWith('.html'));
 assert.equal(htmlFiles.length,routes.length+2);
 try {
+  for (const file of [...[...files].map(name=>'/assets/'+name), '/favicon.ico', '/apple-touch-icon.png', imagePath]) {
+    const response = await fetch(base + file, {redirect:'manual'});
+    assert.equal(response.status,200,file);
+    const type = response.headers.get('content-type') || '';
+    assert.match(type,file.endsWith('.js') ? /javascript/ : file.endsWith('.css') ? /text\/css/ : /image\//,file);
+    const bytes = await response.arrayBuffer();
+    assert.ok(bytes.byteLength,file);
+    if (file.endsWith('.css')) {
+      for (const [,url] of new TextDecoder().decode(bytes).matchAll(/url\(["']?(\/[^"')]+)["']?\)/g)) {
+        assert.ok(url.startsWith(prefix+'/assets/') && files.has(url.split('/').pop()),url);
+      }
+    }
+  }
+  for (const file of htmlFiles) {
+    const html = await readFile('dist/'+file,'utf8');
+    assert.ok(!html.includes('/src/main.jsx'),file);
+    for (const [,url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
+      assert.ok(url.startsWith(prefix+'/'),file+' '+url);
+    }
+    assert.ok(html.includes('href="'+sitePath('/apple-touch-icon.png')+'"'),file);
+    if (file !== '404.html') assert.match(html,/<script type="module"[^>]+src="[^"]+\.js"/,file);
+  }
   const image = await readFile('dist'+imagePath);
   assert.equal(image.readUInt32BE(16),1200);
   assert.equal(image.readUInt32BE(20),630);
@@ -74,7 +97,7 @@ try {
     const body = htmlText(main);
     if (route.sitemap) {
       for (const entry of routes) {
-        if (!entry.sitemap) assert.ok(main.includes('href="'+entry.path+'"'), 'Missing sitemap link '+entry.path);
+        if (!entry.sitemap) assert.ok(main.includes('href="'+sitePath(entry.path)+'"'), 'Missing sitemap link '+entry.path);
       }
     }
     for (const [set,key] of [[titles,title],[descriptions,description],[headings,h1],[bodies,body]]) {
@@ -104,10 +127,15 @@ try {
     for (const [,href] of html.matchAll(/<a [^>]*href="([^"]*)"/g)) {
       if (/^(https?:|mailto:)/.test(href)) continue;
       if (href.startsWith('#')) {assert.ok(html.includes('id="'+href.slice(1)+'"'),path);continue;}
-      assert.ok(byPath.has(href),path+' links to '+href);
-      targets.push(href);
+      assert.ok(href.startsWith(prefix+'/') && byPath.has(routePath(href)),path+' links to '+href);
+      targets.push(routePath(href));
     }
     for (const [,file] of html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)) assert.ok(files.has(file),file);
+    assert.ok(head.includes('src="'+sitePath('/assets/')),path+' missing script base');
+    assert.ok(head.includes('href="'+sitePath('/favicon.ico')+'"'),path+' missing favicon');
+    for (const [,url] of head.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)) {
+      assert.ok(url.startsWith(prefix+'/assets/') && files.has(url.split('/').pop()),url);
+    }
     links.set(path,targets);
     rows.push([path,title,description]);
   }

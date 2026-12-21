@@ -1,7 +1,8 @@
 import { categories } from './routes.js';
 import { config } from './site-pages.js';
 
-export const origin = config.origin ? new URL(config.origin).origin : 'http://127.0.0.1:4173';
+import { siteUrl } from './base.js';
+export const origin = siteUrl ? siteUrl.replace(/\/$/, '') : config.origin ? new URL(config.origin).origin : 'http://127.0.0.1:4173';
 export const preview = config.demo || !config.origin;
 export const imagePath = '/calchub-calculators.png';
 export function metadata(route) {

@@ -1,3 +1,4 @@
+import { sitePath } from './base.js';
 import React, { memo } from 'react';
 import { exampleFor } from './learning.js';
 import { guideFor } from './guides.js';
@@ -13,7 +14,7 @@ export function Guide({tool, steps, features}) {
     <div className="faq-item"><h4>{tool.modes ? 'How can I check the calculation?' : 'Which inputs can I change?'}</h4>
       <p>{tool.modes ? <>Enter the sample values shown below in the same mode and press Calculate. Reset restores the original form defaults. {tool.modes.length > 1 && 'Changing modes starts a new calculation with its own defaults.'}</> :
         tool.fields.map(([,label,def]) => label + (Array.isArray(def) ? ' (' + def.map(v=>Array.isArray(v)?v[0]:v).join(', ') + ')' : '')).join(' · ')}</p></div>
-    <p><a href="/editorial-policy.html">Calculation and editorial policy</a> · <a href="/contact.html">Report a correction</a></p>
+    <p><a href={sitePath('/editorial-policy.html')}>Calculation and editorial policy</a> · <a href={sitePath('/contact.html')}>Report a correction</a></p>
   </section>;
 }
 export default memo(function CalculatorLearning({ tool, mode }) {

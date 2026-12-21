@@ -6,9 +6,10 @@ import {join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import assert from 'node:assert/strict';
+import {prefix,routePath} from '../src/base.js';
 import {routes} from '../src/routes.js';
 
-async function check(routes) {
+async function check(routes,base) {
   const errors = [];
   window.issue = message=>errors.push(message);
   const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -23,7 +24,10 @@ async function check(routes) {
   let count = 0, financialModes = 0;
   for (const [path,label,family,directory] of routes) {
     try {
-      await new Promise(resolve=>{frame.onload=resolve;frame.src=path;});
+      await new Promise(resolve=>{frame.onload=resolve;frame.src=base+path;});
+      if (family && !directory) {
+        await new Promise(resolve=>{frame.onload=resolve;frame.contentWindow.location.reload();});
+      }
       const doc=frame.contentDocument;
       const el=selector=>doc.querySelector(selector);
       await until(()=>el('h1')?.textContent.includes(label) && el('button.mobile-menu-toggle'));
@@ -70,7 +74,7 @@ async function check(routes) {
       if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1) throw Error('overflow '+doc.documentElement.scrollWidth);
       if(doc.querySelectorAll('h1').length!==1 || !doc.title.includes(label) || !el('link[rel=canonical]').href.endsWith(path)) throw Error('head');
       if(path==='/math-calculators.html'){
-        el('a[href="/percentage-calculator.html"]').click();
+        el('a[href="'+base+'/percentage-calculator.html"]').click();
         await until(()=>el('.res')?.textContent.includes('30.00') && doc.title.startsWith('Percentage'));
         if(!el('meta[property="og:url"]').content.endsWith('/percentage-calculator.html')) throw Error('stale OG');
         frame.contentWindow.history.back();
@@ -85,12 +89,13 @@ async function check(routes) {
 }
 const server=createServer(async(req,res)=>{
   try {
-    const path=new URL(req.url,'http://localhost').pathname;
-    if(path==='/check') {
+    const rawPath=new URL(req.url,'http://localhost').pathname;
+    const path=routePath(rawPath);
+    if(rawPath==='/check') {
       res.setHeader('Content-Type','text/html; charset=utf-8');
-      return res.end('<!doctype html><body><script>('+check.toString()+')('+JSON.stringify(routes.map(r=>[r.path,r.label,r.family,r.directory]))+')</script>');
+      return res.end('<!doctype html><body><script>('+check.toString()+')('+JSON.stringify(routes.map(r=>[r.path,r.label,r.family,r.directory]))+','+JSON.stringify(prefix)+')</script>');
     }
-    if(!/^\/(?:assets\/[\w.-]+|[\w-]+\.html)?$/.test(path)){res.writeHead(404);return res.end();}
+    if(!rawPath.startsWith(prefix+'/') || !/^\/(?:assets\/[\w.-]+|[\w-]+\.html)?$/.test(path)){res.writeHead(404);return res.end();}
     let bytes=await readFile('dist'+(path==='/'?'/index.html':path));
     if(!path.startsWith('/assets/')){
       bytes=bytes.toString().replace('<head>','<head><script>window.onerror=m=>parent.issue(location.pathname+" "+m);console.error=(...args)=>parent.issue(location.pathname+" "+args.join(" "));</script>');

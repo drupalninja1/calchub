@@ -1,3 +1,4 @@
+import { routePath } from './base.js';
 import { cards, aliases } from './catalog.js';
 import { pages } from './site-pages.js';
 export { cards };
@@ -18,11 +19,12 @@ export const routes = [
 export const byPath = new Map(routes.map(r => [r.path,r]));
 export const byId = new Map(cards.map(c => [c.id,c]));
 export function resolveRoute(location) {
+  const pathname = routePath(location.pathname);
   const hash = location.hash.slice(1);
   const legacy = byId.get(aliases[hash] || hash);
   if (legacy) return legacy;
   const key = new URLSearchParams(location.search).get('category');
-  if (location.pathname === '/' && Object.hasOwn(categories,key)) return byPath.get(categoryUrl(key));
-  if (['/calculators.html','/index.html'].includes(location.pathname)) return byPath.get('/');
-  return byPath.get(location.pathname) || null;
+  if (pathname === '/' && Object.hasOwn(categories,key)) return byPath.get(categoryUrl(key));
+  if (['/calculators.html','/index.html'].includes(pathname)) return byPath.get('/');
+  return byPath.get(pathname) || null;
 }

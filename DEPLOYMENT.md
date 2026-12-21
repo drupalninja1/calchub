@@ -26,3 +26,9 @@ Official references:
 ## Content and review scope
 
 All detailed calculation modes have a reproducible worked example, visible input values, a result, formula, scope explanation and contextual guidance. The examples are derived from the actual implementation, so they stay consistent when formulas change. This is not an independent accuracy audit or a claim of professional review. Legal pages are draft operational disclosures until real identity, hosting, email and publication review are completed.
+
+## GitHub Pages preview
+
+The workflow in `.github/workflows/pages.yml` builds for `https://drupalninja1.github.io/calchub/` on pushes to main and manual runs. Select GitHub Actions under Settings → Pages → Source. Use only one Pages deployment workflow. It publishes dist, excluding source files and local references. The existing demo flag keeps indexing disabled.
+
+The default production URL is https://drupalninja1.github.io/calchub/. Run `npm run build`, `npm run check:build` and `npm run preview` and open http://127.0.0.1:4173/calchub/. Local development uses /. For a custom domain, remove the workflow URL override, complete the production configuration above and switch the build step to `npm run build:release`. The project robots.txt cannot control the github.io host root.
