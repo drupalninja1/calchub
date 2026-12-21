@@ -1,0 +1,47 @@
+.info-page{max-width:900px;margin:25px auto 60px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:clamp(22px,4vw,48px)}
+.info-page h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.7px}.info-intro{font-size:1.12rem;color:var(--mu)}.info-page section{margin:30px 0}.info-page h2{font-size:1.2rem}.info-page p,.learning-section p{line-height:1.8}.demo-notice{background:var(--ac2);padding:14px 18px;border-radius:10px;color:var(--tx)}.info-links{display:flex;gap:12px 22px;flex-wrap:wrap;padding:20px 0}.faq-item {padding:15px 0;border-bottom:1px solid var(--bd)}
+.faq-item h4 {margin:0;font-size:1rem;font-weight:650}
+.faq-item p {margin:6px 0 0;line-height:1.7}
+.example-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.example-inputs div{background:var(--bg);padding:12px;border-radius:8px}.example-inputs dt{color:var(--mu);font-size:.85rem}.example-inputs dd{margin:4px 0 0;overflow-wrap:anywhere}.sample-answer{border-left:4px solid var(--ac);padding:12px 18px;background:var(--ac2)}
+
+.info-page .info-links {
+  border-top: 1px solid var(--bd);
+  gap: 10px;
+  padding: 22px 0 0;
+}
+.info-page .info-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--tx);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.info-page .info-links a:is(:hover, :focus-visible) {
+  background: var(--ac2);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 560px) {
+  .info-page .info-links a { width: 100%; }
+}
+.sitemap-nav {display:flex;flex-wrap:wrap;gap:10px 24px;padding-bottom:18px;border-bottom:1px solid var(--bd)}
+.sitemap-nav a,.sitemap .group-heading a {text-underline-offset:4px}
+.sitemap-nav a:hover,.sitemap .group-heading a:hover {color:var(--accent)}
+.sitemap .group-heading>a {font-size:.85rem;white-space:nowrap}
+.sitemap section {scroll-margin-top:20px}
+.about-topics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:20px 28px;
+  list-style:none;
+  padding:0;
+}
+.about-topics li {border-left:3px solid var(--accent);padding-left:16px}
+.about-topics a {font-weight:650;text-underline-offset:4px}
+.about-topics li p {margin:5px 0 0;color:var(--mu);line-height:1.5}

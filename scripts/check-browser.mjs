@@ -1,0 +1,114 @@
+// Optional local Chromium smoke test. Only the test server injects the error listener.
+import {createServer} from 'node:http';
+import {readFile,mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import assert from 'node:assert/strict';
+import {routes} from '../src/routes.js';
+
+async function check(routes) {
+  const errors = [];
+  window.issue = message=>errors.push(message);
+  const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function until(test) {
+    for(let i=0;i<120;i++){ if(test()) return; await wait(25); }
+    throw Error('timeout');
+  }
+  const frame = document.createElement('iframe');
+  frame.width = 360;
+  frame.height = 780;
+  document.body.append(frame);
+  let count = 0, financialModes = 0;
+  for (const [path,label,family,directory] of routes) {
+    try {
+      await new Promise(resolve=>{frame.onload=resolve;frame.src=path;});
+      const doc=frame.contentDocument;
+      const el=selector=>doc.querySelector(selector);
+      await until(()=>el('h1')?.textContent.includes(label) && el('button.mobile-menu-toggle'));
+      await wait(50);
+      el('.mobile-menu-toggle').click();
+      await until(()=>el('.mobile-menu-toggle').ariaExpanded==='true');
+      el('.mobile-menu-toggle').click();
+      if (family==='legacy') await until(()=>el('.res')?.textContent.length);
+      else if (family==='finance' && !directory) {
+        const tabs = [...doc.querySelectorAll('[role=tab]')];
+        for (const tab of tabs.length ? tabs : [null]) {
+          if (tab) tab.click();
+          await wait(50);
+          const name = tab?.innerText || label;
+          const original = el('.result-main')?.innerText;
+          const input = el('.dollar-field input');
+          const before = input?.value;
+          if (input) {
+            input.focus();
+            await wait(25);
+            if (input.value !== before.replaceAll(',','') && Number(input.value)!==Number(before.replaceAll(',',''))) throw Error(name+' focus');
+            const setter = Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLInputElement.prototype,'value').set;
+            setter.call(input, String(Number(input.value)+1));
+            input.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+            input.blur();
+            await wait(25);
+            if (input.value===before) throw Error(name+' edit');
+          }
+          el('.reset-button').click();
+          await wait(25);
+          if (input && input.value!==before) throw Error(name+' reset');
+          el('.calculate-button').click();
+          await wait(50);
+          if (!original || el('.form-error') || el('.result-main')?.innerText!==original) throw Error(name+' calculation');
+          if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1) throw Error(name+' overflow');
+          financialModes++;
+        }
+      }
+      else if(family && !directory){
+        el('.calculate-button').click();
+        await wait(75);
+        if (el('.form-error') || !el('.result-main')) throw Error('calculation failed');
+      }
+      if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1) throw Error('overflow '+doc.documentElement.scrollWidth);
+      if(doc.querySelectorAll('h1').length!==1 || !doc.title.includes(label) || !el('link[rel=canonical]').href.endsWith(path)) throw Error('head');
+      if(path==='/math-calculators.html'){
+        el('a[href="/percentage-calculator.html"]').click();
+        await until(()=>el('.res')?.textContent.includes('30.00') && doc.title.startsWith('Percentage'));
+        if(!el('meta[property="og:url"]').content.endsWith('/percentage-calculator.html')) throw Error('stale OG');
+        frame.contentWindow.history.back();
+        await until(()=>doc.title.startsWith('Math calculators'));
+      }
+      count++;
+    } catch (e) { errors.push(path+' '+e.message); }
+  }
+  frame.remove();
+  document.body.textContent=JSON.stringify({count,financialModes,errors});
+  document.title='finished';
+}
+const server=createServer(async(req,res)=>{
+  try {
+    const path=new URL(req.url,'http://localhost').pathname;
+    if(path==='/check') {
+      res.setHeader('Content-Type','text/html; charset=utf-8');
+      return res.end('<!doctype html><body><script>('+check.toString()+')('+JSON.stringify(routes.map(r=>[r.path,r.label,r.family,r.directory]))+')</script>');
+    }
+    if(!/^\/(?:assets\/[\w.-]+|[\w-]+\.html)?$/.test(path)){res.writeHead(404);return res.end();}
+    let bytes=await readFile('dist'+(path==='/'?'/index.html':path));
+    if(!path.startsWith('/assets/')){
+      bytes=bytes.toString().replace('<head>','<head><script>window.onerror=m=>parent.issue(location.pathname+" "+m);console.error=(...args)=>parent.issue(location.pathname+" "+args.join(" "));</script>');
+      res.setHeader('Content-Type','text/html; charset=utf-8');
+    } else res.setHeader('Content-Type',path.endsWith('.css')?'text/css':'text/javascript');
+    res.end(bytes);
+  } catch { res.writeHead(404);res.end(); }
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+try {
+  const profile=await mkdtemp(join(tmpdir(),'calchub-check-'));
+  const {stdout}=await promisify(execFile)(process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    ['--headless','--disable-background-networking','--no-first-run','--disable-extensions','--user-data-dir='+profile,'--dump-dom','--virtual-time-budget=240000','http://127.0.0.1:'+server.address().port+'/check'],
+    {windowsHide:true,timeout:120000,maxBuffer:4000000});
+  assert.ok(stdout.includes('<title>finished</title>'),stdout.slice(-450));
+  const report=JSON.parse(stdout.match(/<body>(.*)<\/body>/s)[1]);
+  console.log(report.financialModes+' financial modes checked. ',report.count+' pages passed at 360px. '+report.errors.length+' browser errors.',report.errors.slice(0,10));
+  assert.equal(report.errors.length,0);
+  assert.equal(report.count,routes.length);
+} finally {server.close();}
+

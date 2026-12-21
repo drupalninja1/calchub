@@ -1,0 +1,13 @@
+{
+  "name": "CalcHub",
+  "owner": "Demo owner - replace before launch",
+  "email": "hello@example.com",
+  "origin": "",
+  "demo": true,
+  "policyDate": "2026-12-01",
+  "hostingProvider": "",
+  "hostingPrivacyUrl": "",
+  "logRetention": "",
+  "contactRetention": "",
+  "policiesReviewed": false
+}

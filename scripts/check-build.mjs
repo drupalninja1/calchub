@@ -1,0 +1,134 @@
+import { preview as start } from 'vite';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { routes, cards, byPath, resolveRoute, categoryUrl } from '../src/routes.js';
+import { origin, preview, imagePath } from '../src/seo.js';
+import { config } from '../src/site-pages.js';
+
+const htmlText = text => text.replace(/<!--.*?-->|<[^>]+>/gs,'').replaceAll('&quot;','"')
+  .replaceAll('&#x27;',"'").replaceAll('&gt;','>').replaceAll('&lt;','<').replaceAll('&amp;','&').trim();
+function one(html,pattern,path) {
+  const matches = [...html.matchAll(pattern)];
+  assert.equal(matches.length,1,path+' expected one '+pattern);
+  return htmlText(matches[0][1]);
+}
+const server = await start({configFile:false,appType:'mpa',preview:{host:'127.0.0.1',port:0}});
+const base = 'http://127.0.0.1:'+server.httpServer.address().port;
+async function get(path) {
+  const response = await fetch(base+path,{redirect:'manual'});
+  assert.equal(response.status,200,path);
+  return response.text();
+}
+const rows = [], links = new Map(), bodies = new Set();
+const titles = new Set(), descriptions = new Set(), headings = new Set();
+const files = new Set(await readdir('dist/assets'));
+const htmlFiles = (await readdir('dist')).filter(x=>x.endsWith('.html'));
+assert.equal(htmlFiles.length,routes.length+2);
+try {
+  const image = await readFile('dist'+imagePath);
+  assert.equal(image.readUInt32BE(16),1200);
+  assert.equal(image.readUInt32BE(20),630);
+  const sitemap = await get('/sitemap.xml');
+  const robots = await get('/robots.txt');
+  assert.match(robots,/User-agent: \*\s+Allow: \//);
+  assert.doesNotMatch(robots,/Disallow:/i);
+  if (!preview) assert.ok(robots.includes('Sitemap: '+origin+'/sitemap.xml'));
+  assert.match(sitemap,/^<\?xml .*<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">.*<\/urlset>\s*$/s);
+  assert.deepEqual([...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m=>m[1]),routes.map(r=>origin+r.path));
+  for (const route of routes) {
+    const {path,label,intro} = route;
+    const html = await get(path);
+    assert.doesNotMatch(html,/calculator\.net|View the reference calculator|Reference &amp; assumptions/i,path);
+    if (route.id && !route.directory && route.family !== 'legacy') {
+      assert.match(html,/<p class="formula">[^<]+/,path);
+      assert.ok(html.includes('How this calculator works'),path);
+    }
+    const head = html.split('</head>')[0];
+    const title = one(head,/<title>(.*?)<\/title>/g,path);
+    const canonical = one(head,/<link rel="canonical" href="([^"]+)"/g,path);
+    const meta = name=>one(head,new RegExp('<meta (?:name|property)="'+name+'" content="([^"]+)"','g'),path);
+    const description = meta('description');
+    const h1 = one(html,/<h1[^>]*>(.*?)<\/h1>/gs,path);
+    assert.ok(h1.endsWith(label),path+' '+h1);
+    assert.ok(title.includes(label),path);
+    assert.equal(description,intro,path);
+    assert.equal(canonical,origin+path,path);
+    assert.equal(meta('robots'),preview?'noindex,follow':'index,follow',path);
+    assert.equal(meta('og:url'),canonical);
+    assert.equal(meta('twitter:card'),'summary_large_image');
+    for (const prefix of ['og:','twitter:']) {
+      assert.equal(meta(prefix+'title'),title);
+      assert.equal(meta(prefix+'description'),description);
+      assert.equal(meta(prefix+'image'),origin+imagePath);
+      assert.ok(meta(prefix+'image:alt'));
+    }
+    const schema = JSON.parse(one(head,/<script id="page-schema" type="application\/ld\+json">(.*?)<\/script>/gs,path));
+    assert.equal(schema['@context'],'https://schema.org');
+    const graph = Object.fromEntries(schema['@graph'].map(n=>[n['@type'],n]));
+    assert.equal(graph.WebSite.url,origin+'/');
+    assert.equal(graph.Organization.name,config.name);
+    assert.equal(graph.WebSite.publisher['@id'],graph.Organization['@id']);
+    assert.ok(!graph.FAQPage);
+    assert.equal(!!graph.WebApplication,!!route.id && !route.directory);
+    const main = html.split('<main ')[1].split('</main>')[0];
+    const body = htmlText(main);
+    if (route.sitemap) {
+      for (const entry of routes) {
+        if (!entry.sitemap) assert.ok(main.includes('href="'+entry.path+'"'), 'Missing sitemap link '+entry.path);
+      }
+    }
+    for (const [set,key] of [[titles,title],[descriptions,description],[headings,h1],[bodies,body]]) {
+      assert.ok(key && !set.has(key),'Empty or duplicate at '+path);
+      set.add(key);
+    }
+    if (route.id) {
+      const trail = graph.BreadcrumbList.itemListElement;
+      assert.deepEqual(trail.map(i=>i.item),[origin+categoryUrl(route.cat),canonical]);
+      assert.deepEqual(trail.map(i=>i.position),[1,2]);
+      assert.equal(trail[1].name,label);
+      assert.ok(body.includes(description),path);
+      if (!route.directory) {
+        assert.equal(graph.WebApplication.url,canonical);
+        assert.equal(graph.WebApplication.description,description);
+        assert.equal(graph.WebApplication.name,label);
+        for (const marker of ['How to use','<ol>','Key features','Frequently asked questions','<div class="faq-item"><h4>','Example','Related calculators']) {
+          assert.ok(main.includes(marker),path+' missing '+marker);
+        }
+        assert.equal((main.match(/class="faq-item"/g)||[]).length,2,path);
+        assert.doesNotMatch(main,/<summary>(?!Sources<)/,path);
+        assert.match(main,/<(input|select|textarea)\b/);
+        assert.ok(body.split(/\s+/).length>90,path+' review copy');
+      }
+    }
+    const targets = [];
+    for (const [,href] of html.matchAll(/<a [^>]*href="([^"]*)"/g)) {
+      if (/^(https?:|mailto:)/.test(href)) continue;
+      if (href.startsWith('#')) {assert.ok(html.includes('id="'+href.slice(1)+'"'),path);continue;}
+      assert.ok(byPath.has(href),path+' links to '+href);
+      targets.push(href);
+    }
+    for (const [,file] of html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)) assert.ok(files.has(file),file);
+    links.set(path,targets);
+    rows.push([path,title,description]);
+  }
+  assert.equal(categoryUrl('All'),'/');
+  assert.equal(categoryUrl('Finance'),'/financial-calculator.html');
+  for (const card of cards) assert.ok(links.get('/').includes(card.path),card.path);
+  const seen = new Set(['/']);
+  for (const path of seen) for (const target of links.get(path)) seen.add(target);
+  assert.equal(seen.size,routes.length,'Orphan pages');
+  for (const c of cards) {
+    assert.ok(links.get(categoryUrl(c.cat)).includes(c.path),c.path);
+    assert.equal(resolveRoute(new URL('/#'+c.id,origin)).path,c.path);
+  }
+  assert.equal(resolveRoute(new URL('/#age',origin)).path,'/age-calculator.html');
+  assert.equal(resolveRoute(new URL('/?category=Math',origin)).path,'/math-calculators.html');
+  assert.ok((await get('/calculators.html')).includes('rel="canonical" href="'+origin+'/"'));
+  assert.match(await get('/404.html'),/content="noindex"/);
+  assert.equal((await fetch(base+'/does-not-exist.html')).status,404);
+  assert.match(await get('/bmi-calculator.html'),/22\.9 kg/);
+  if (config.demo) assert.doesNotMatch(await get('/contact.html'),/mailto:hello@example.com/);
+  const report = ['# CalcHub route inventory','','Generated from the initial HTML of '+rows.length+' canonical routes. The homepage alias and 404 are excluded.','','| Route | SEO title | Meta description |','|---|---|---|',...rows.map(row=>'| '+row.map(s=>s.replaceAll('|','\\|')).join(' | ')+' |')];
+  await writeFile('SEO-ROUTES.md',report.join('\n')+'\n');
+  console.log('Verified '+rows.length+' HTTP pages, '+cards.length+' catalog entries, '+[...links.values()].flat().length+' internal links, metadata, schema fields, sitemap and robots. '+(preview?'Demo noindex.':'Public indexable.'));
+} finally { await server.close(); }

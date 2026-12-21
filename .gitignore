@@ -1,0 +1,38 @@
+# Dependencies, build output and test coverage
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+
+# Logs and temporary files
+logs/
+*.log
+.eslintcache
+.seo-test-*/
+__pycache__/
+*.pyc
+
+# Editor and OS files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local research and saved page snapshots
+/reference/
+/sitemap-reference.html
+/CalcHub – Free Online Calculators.html
+/CalcHub – Free Online Calculators.md

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ageInterval, parseDate } from './age.js';
+test('age in full years months and days', () => assert.deepEqual(ageInterval('2000-01-15','2026-12-01'), {years:26,months:10,days:16,totalMonths:322,totalDays:9817}));
+test('same date and next day', () => { assert.equal(ageInterval('2024-03-01','2024-03-01').totalDays,0); assert.equal(ageInterval('2024-03-01','2024-03-02').days,1); });
+test('reference month-end example', () => { const a=ageInterval('2022-02-28','2022-03-31'); assert.equal(a.months,1); assert.equal(a.days,3); });
+test('short month clamping never produces negative days', () => { const a=ageInterval('2023-01-31','2023-03-01'); assert.equal(a.months,1); assert.equal(a.days,1); });
+test('leap birthday and Gregorian century rule', () => { assert.equal(ageInterval('2024-02-29','2025-02-28').years,1); assert.equal(ageInterval('2024-02-28','2024-03-01').totalDays,2); assert.throws(()=>parseDate('1900-02-29')); assert.equal(ageInterval('2000-02-28','2000-03-01').totalDays,2); });
+test('invalid and reversed dates rejected', () => { for(const date of ['', '2024-02-30','0000-01-01']) assert.throws(()=>parseDate(date)); assert.throws(()=>ageInterval('2025-01-01','2024-01-01')); });
+test('day totals do not change across DST and early years', () => { assert.equal(ageInterval('2024-03-09','2024-03-11').totalDays,2); assert.equal(ageInterval('0099-01-01','0100-01-01').years,1); });

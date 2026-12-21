@@ -1,0 +1,24 @@
+{
+  "name": "calchub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/prerender.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test",
+    "check:launch": "node scripts/check-launch.mjs",
+    "build:release": "npm run check:launch && npm run build && npm run check:build",
+    "check:build": "node scripts/check-build.mjs",
+    "check:browser": "node scripts/check-browser.mjs"
+  },
+  "dependencies": {
+    "dompurify": "^3.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0"
+  }
+}

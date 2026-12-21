@@ -1,0 +1,104 @@
+:root{--chart-0:#2162a2;--chart-1:#0aa48e;--chart-2:#f0a943;--chart-3:#8375cb;--chart-4:#e87566}
+header,main{width:100%;max-width:1340px}
+header{padding-top:26px;padding-bottom:18px}
+header h1{letter-spacing:-1px;font-size:1.9rem}
+button,a,input,select,textarea{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+a{color:var(--ac)}
+.finance-overview{background:radial-gradient(ellipse at 93% 70%,#135965,transparent 58%),linear-gradient(110deg,#0e2444,#113e58);
+  color:white;border-radius:20px;padding:clamp(26px,3vw,42px);margin-bottom:32px;
+  position:relative;isolation:isolate;overflow:hidden;box-shadow:0 8px 22px #1032540c}
+.finance-overview h1,.finance-overview h2{font-size:clamp(2rem,3.5vw,2.65rem);letter-spacing:-.045em;margin:0 0 12px}
+.finance-overview p{max-width:620px;margin:0;color:#d9e7f4;line-height:1.65}
+
+
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:.72rem;font-weight:750;color:var(--ac)}
+.group-heading{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 12px}.group-heading h2{font-size:1.27rem;margin:0}
+.tile-link{text-decoration:none;display:block;transition:transform .15s,border-color .15s;min-height:165px}.tile-link:hover{transform:translateY(-2px)}.tile-link .em{display:block;margin-bottom:8px}.tile-link small{display:block;margin-top:5px;font-size:.8rem;line-height:1.5}
+.breadcrumbs{display:flex;gap:12px;color:var(--mu);font-size:.83rem;align-items:center;margin:8px 0 24px;flex-wrap:wrap}.breadcrumbs button{border:0;background:none;color:var(--ac);font:inherit;cursor:pointer;padding:0}
+.detail-heading{margin-bottom:25px}.detail-heading h1{font-size:2.1rem;letter-spacing:-.8px;margin:5px 0 8px}.detail-heading p{color:var(--mu);max-width:850px;margin:0;font-size:.95rem}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:25px}.detail-primary{min-width:0}
+.mode-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--bd);padding-bottom:8px}.mode-tabs button{padding:9px 13px;border:0;border-radius:8px;background:transparent;color:var(--mu);font:inherit;font-size:.87rem;cursor:pointer}.mode-tabs [aria-selected=true]{background:var(--ac);color:var(--card)}
+.calculator-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.finance-form,.finance-result{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;min-width:0}
+.finance-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.finance-form h2{font-size:1rem;margin:0 0 3px}.finance-field label{font-size:.8rem;margin-bottom:5px;line-height:1.4}.finance-field input,.finance-field select,.finance-field textarea{font-size:.9rem;border-radius:7px}.finance-field textarea{width:100%;resize:vertical;min-height:110px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);padding:10px;font:inherit}.finance-field small,.input-hint{display:block;font-size:.75rem;color:var(--mu);margin-top:5px}.wide{grid-column:1/-1}
+.form-actions{display:flex;align-items:center;gap:14px;padding-top:8px}.calculate-button{flex:1;border:0;background:#08786e;color:#fff;padding:12px 20px;border-radius:8px;font:inherit;font-weight:650;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.calculate-button:hover{background:#075c57}.reset-button{border:0;background:transparent;color:var(--mu);font:inherit;font-size:.85rem;cursor:pointer}
+.form-error{border-radius:8px;background:#fff0ed;color:#a12a18;font-size:.86rem;padding:12px;margin:0}.finance-result{position:sticky;top:20px;overflow-wrap:anywhere}.result-heading{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;font-weight:650}.result-heading span{font-size:.65rem;background:var(--ac2);color:var(--ac);border-radius:20px;padding:4px 9px;font-weight:500}.result-main{padding:22px 0 20px}.result-main p{font-size:.83rem;color:var(--mu);margin:0 0 7px}.result-main strong{font-size:clamp(1.5rem,2.8vw,2.25rem);letter-spacing:-.7px;line-height:1.2;color:var(--ac)}.result-details{margin:0;font-size:.79rem}.result-details>div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-top:1px solid var(--bd)}.result-details dt{color:var(--mu)}.result-details dd{margin:0;font-weight:650;text-align:right;flex-shrink:0;max-width:58%}.result-note{font-size:.74rem;color:var(--mu);background:var(--bg);padding:12px;border-radius:8px;line-height:1.6;margin:12px 0 0}.stale-note{font-size:.76rem;color:var(--ac);margin:10px 0 0}
+.breakdown{margin-top:22px}.breakdown-bar{height:12px;border-radius:10px;overflow:hidden;display:flex}.breakdown ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}.breakdown li{display:flex;align-items:center;gap:7px;font-size:.73rem;color:var(--mu)}.breakdown b{margin-left:auto;color:var(--tx)}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:3px;flex-shrink:0}
+.related-calculators{align-self:start;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:18px}.related-calculators h2 {font-size:1.1rem;margin:0 0 14px}
+.related-calculators a {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:44px;
+  margin-bottom:8px;
+  padding:10px 12px;
+  color:var(--tx);
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:8px;
+  text-decoration:none;
+  font-size:.875rem;
+  font-weight:600;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.related-calculators a::after {
+  content:"";
+  width:7px;
+  height:7px;
+  flex:none;
+  border-top:2px solid var(--accent);
+  border-right:2px solid var(--accent);
+  transform:rotate(45deg);
+}
+.related-calculators a:is(:hover,:focus-visible) {
+  background:var(--ac2);
+  color:var(--accent);
+  border-color:var(--accent);
+}
+.related-calculators.related-inline {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:12px;
+}
+.related-inline h2 {grid-column:1/-1}
+.related-inline a {margin-bottom:0}
+
+.financial-section{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-top:22px;padding:22px;min-width:0}.financial-section h2{font-size:1.1rem;margin:0 0 14px}.financial-section h3{font-size:.95rem;margin:24px 0 10px}.section-title{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.section-title h2{margin:0}.schedule-actions{display:flex;gap:7px;flex-wrap:wrap}.schedule-actions .chip{font-size:.74rem;padding:5px 10px}.table-scroll{overflow:auto;max-height:600px}.finance-table{width:100%;border-collapse:collapse;font-size:.78rem;text-align:right;white-space:nowrap}.finance-table caption{text-align:left;color:var(--mu);font-size:.74rem;padding:6px 0 12px}.finance-table th{color:var(--mu);font-weight:550;background:var(--bg);position:sticky;top:0}.finance-table th,.finance-table td{padding:11px 12px;border-bottom:1px solid var(--bd)}.finance-table th:first-child,.finance-table td:first-child{text-align:left}.finance-table tr:nth-child(even){background:var(--bg)}.text-button{border:0;background:none;color:var(--ac);font:inherit;font-size:.8rem;padding:14px 0 0;cursor:pointer;text-align:left}.explanation p{font-size:.88rem;line-height:1.8;color:var(--mu)}.formula{background:var(--bg);border-left:3px solid var(--ac);border-radius:0 8px 8px 0;padding:15px}.explanation details{font-size:.83rem;margin-top:24px;border-top:1px solid var(--bd);padding-top:16px}.explanation summary{cursor:pointer;font-weight:600}
+.directory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.directory-grid a{display:flex;flex-direction:column;gap:8px;text-decoration:none;border:1px solid var(--bd);border-radius:12px;padding:20px}.directory-grid small{color:var(--mu);font-size:.8rem}.directory-grid span{font-size:1.6rem}
+@media(max-width:1050px){.detail-layout{grid-template-columns:minmax(0,1fr)}.related-calculators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.related-calculators h2,.related-calculators>button{grid-column:1/-1}}
+@media(max-width:640px){header,main{padding-left:16px;padding-right:16px}.calculator-workspace{grid-template-columns:minmax(0,1fr)}.finance-result{position:static}.detail-heading h1{font-size:1.65rem}.finance-overview{padding:20px}.finance-overview h1,.finance-overview h2{font-size:1.55rem}.related-calculators{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-form,.finance-result,.financial-section{padding:18px}.result-main strong{font-size:2rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:14px}.tile-link b{font-size:.9rem}.group-heading{gap:10px}}
+@media(prefers-reduced-motion:reduce){.tile-link{transition:none}}
+@media print{header,.breadcrumbs,.related-calculators,.mode-tabs,.form-actions,.schedule-actions,.text-button{display:none}.detail-layout,.calculator-workspace{display:block}.finance-result{position:static}.table-scroll{max-height:none;overflow:visible}.finance-form{display:none}.financial-section,.finance-result{break-inside:avoid}}
+
+.eyebrow {color:var(--accent)}
+.finance-overview .eyebrow {color:#73e8d4}
+.formula,.sample-answer {border-left-color:#14af99}
+.finance-result {border-top:3px solid #14af99}
+
+@media(max-width:480px) {
+  .related-calculators,.related-calculators.related-inline {grid-template-columns:1fr}
+  .related-inline a + a {margin-top:8px}
+}
+@media print {.related-calculators.related-inline {display:none}}
+.dollar-field {position:relative}
+.dollar-field span {position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ac);font-weight:600;pointer-events:none}
+.dollar-field input {padding-left:var(--money-padding);font-variant-numeric:tabular-nums}
+
+.finance-overview .eyebrow {display:block;margin-bottom:10px}
+@media(min-width:700px){
+  .finance-overview {padding-right:36%;min-height:195px;display:flex;align-items:center}
+  .finance-overview::after {
+    content:"";position:absolute;inset:0 1% 0 auto;width:36%;z-index:-1;
+    background:url('./calculator-art.svg') center/contain no-repeat;
+  }
+}
+.group-heading {border-bottom:1px solid var(--bd);padding-bottom:13px;margin-top:32px}
+.result-main {font-variant-numeric:tabular-nums}
+.result-main strong {color:var(--accent)}
+.finance-field label {font-weight:600}
+.finance-field input,.finance-field select,.finance-field textarea {border-radius:10px;min-height:44px}
+.calculate-button {border-radius:10px;box-shadow:0 3px 7px #08786e24}
+.related-calculators a {font-weight:500}
