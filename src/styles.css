@@ -1,7 +1,25 @@
 
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--accent:#087568;--bg:#f6f9fc;--card:#fff;--tx:#112643;--mu:#52647b;--ac:#0e5277;--ac2:#e1f6f2;--bd:#dce5ed}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#5de2cc;--bg:#101c27;--card:#192b3b;--tx:#edf6ff;--mu:#b7c4cd;--ac:#6ddfd1;--ac2:#143c42;--bd:#374959}}
-:root[data-theme="dark"]{--accent:#5de2cc;--bg:#101c27;--card:#192b3b;--tx:#edf6ff;--mu:#b7c4cd;--ac:#6ddfd1;--ac2:#143c42;--bd:#374959}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--accent:#087568;--bg:#f6f9fc;--card:#fff;--tx:#112643;--mu:#52647b;--ac:#0e5277;--ac2:#e1f6f2;--bd:var(--site-navy)}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--site-navy);
+  --card: #142e4a;
+  --tx: #f3f8ff;
+  --mu: #bfd0e2;
+  --accent: #62e5d2;
+  --ac: #79e7d7;
+  --ac2: #193e52;
+  --bd: #37536f;
+  --chart-0: #63b7ff;
+}
+[data-theme="dark"] main :is(input,select,textarea) {background:var(--bg);border-color:#65839f}
+[data-theme="dark"] :is(input,textarea)::placeholder {color:#b0c4d9;opacity:1}
+[data-theme="dark"] main :is(.calculate-button,button.chip,.mode-tabs [aria-selected=true]) {
+  background:var(--accent);color:var(--site-navy);
+}
+[data-theme="dark"] main .calculate-button:hover {background:#95f3e5}
+[data-theme="dark"] .finance-overview {background:linear-gradient(110deg,var(--site-navy),#183c5d);border:1px solid var(--bd)}
+[data-theme="dark"] .finance-result {border-top-color:var(--accent)}
 html{font-size:106.25%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.5}
@@ -13,7 +31,7 @@ input,select{font:inherit;color:var(--tx);background:var(--card);border:1px soli
 #q{flex:1 1 220px;width:auto}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:.9rem}
-.chip.on{background:var(--ac);color:var(--card);border-color:var(--ac)}
+.chip.on,button.chip{background:var(--site-navy);color:#fff;border-color:var(--site-navy)}
 main{max-width:1340px;margin:auto;padding:12px 20px 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
@@ -91,10 +109,48 @@ h1 {font-weight:750}
 .tile,.financial-section,.finance-form,.finance-result,.info-page,.panel,.related-calculators {
   box-shadow:0 3px 12px #0c315007,0 1px 2px #0c315004;
 }
-.tile:hover {border-color:var(--accent);box-shadow:0 6px 20px #1032540e}
+.tile:hover {border-color:var(--bd);box-shadow:0 6px 20px #1032540e}
 input:focus-visible,select:focus-visible,textarea:focus-visible {
   outline:2px solid var(--accent);outline-offset:1px
 }
 @media (prefers-reduced-motion:no-preference) {
   a,button,input,select,textarea {transition:color .16s,background-color .16s,border-color .16s,box-shadow .16s}
+}
+
+/* Keep content visible during entry and respect the device motion preference. */
+@keyframes hub-enter {
+  from { opacity: .68; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes hub-float {
+  0% { opacity: .45; translate: 12px 6px; rotate: 3deg; }
+  65% { opacity: 1; translate: 0 -4px; rotate: -1deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .finance-overview h1, .detail-heading, .info-page h1,
+  .primary-navigation.is-open, .res:not(:empty), .finance-result:focus .result-main {
+    animation: hub-enter 240ms ease-out;
+  }
+  .finance-overview p {animation: hub-enter 310ms ease-out 55ms backwards}
+  .finance-overview::after {animation: hub-float 850ms ease-out}
+  .home-tool-links a::before, .footer-policy-links a::before, .calculate-button span {
+    display: inline-block;
+    transition: translate 170ms ease-out;
+  }
+  .home-tool-links a:is(:hover,:focus-visible)::before,
+  .footer-policy-links a:is(:hover,:focus-visible)::before,
+  .calculate-button:is(:hover,:focus-visible) span {translate: 3px 0}
+  .tile, .tile-link, .calculate-button, .reset-button {
+    transition: transform .18s, scale .15s, box-shadow .18s, background-color .18s, border-color .18s;
+  }
+  .calculate-button:active, .reset-button:active {scale: .98}
+}
+@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile:hover, .calculate-button:hover {transform: translateY(-2px)}
+  .topic-icon {transition: rotate .22s, scale .22s}
+  .group-heading:hover .topic-icon {rotate: -6deg; scale: 1.08}
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-link:hover {transform: none}
 }

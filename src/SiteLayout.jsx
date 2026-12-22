@@ -14,6 +14,23 @@ function Brand({ onHome }) {
     <span>Calc<span className="brand-accent">Hub</span></span>
   </a>;
 }
+function ThemeToggle() {
+  function toggleTheme() {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('calchub.theme', next); } catch { /* Session only */ }
+  }
+  return <button className="theme-toggle" type="button" onClick={toggleTheme}>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path className="show-moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+      <g className="show-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+    </svg>
+    <span className="show-moon">Switch to dark mode</span>
+    <span className="show-sun">Switch to light mode</span>
+  </button>;
+}
+
 export function SiteHeader({ category, onCategory, onHome, query, onSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return <header className="site-header">
@@ -25,6 +42,7 @@ export function SiteHeader({ category, onCategory, onHome, query, onSearch }) {
         {categoryLinks.filter(([key]) => key !== 'All').map(([key, label]) => <a href={sitePath(categoryUrl(key))} key={key} aria-current={category === key ? 'page' : undefined} onClick={event => localClick(event, () => { setMenuOpen(false); onCategory(key); })}>{label}</a>)}
       </nav>
       <div className="header-search" role="search"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.8" /><path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg><input id="q" type="search" aria-label="Search calculators" placeholder="Find a calculator…" value={query} onChange={event => { setMenuOpen(false); onSearch(event.target.value); }} /></div>
+      <ThemeToggle />
     </div>
     <div className="header-subline"><div><span>Small calculations. <strong>Clearer decisions.</strong></span><span className="header-note"><i aria-hidden="true" /> Free to use · No sign-up</span></div></div>
   </header>;

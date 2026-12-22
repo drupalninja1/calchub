@@ -101,7 +101,12 @@ function CalculatorForm({ tool, activeMode }) {
       </form>
       <section className="finance-result" aria-label="Calculation results" ref={outputRef} tabIndex={-1}>
         <div className="result-heading">Your results <span>{dirty ? 'Inputs changed' : 'Calculated'}</span></div>
-        {dirty && <p className="stale-note" role="status">Click Calculate to update these results.</p>}
+        {dirty && <p className="stale-note" role="status">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="12" cy="12" r="10" /><path d="M12 7v6m0 4h.01" />
+          </svg>
+          <span>Click <strong>Calculate</strong> to update these results.</span>
+        </p>}
         {output ? <>
           <div className="result-main"><p>{output.label}</p><strong>{output.value}</strong></div>
           <dl className="result-details">{output.rows.map(([label, value], i) => <div key={`${label}-${i}`}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
