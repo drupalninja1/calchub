@@ -1,4 +1,4 @@
-# CalcHub
+# CalculatorLink
 
 A React + Vite calculator app with 75 financial entries from the Calculator.net financial sitemap: 74 working calculator pages and one real-estate directory. Includes 120 calculation modes and the original health, math, and everyday calculators.
 

@@ -155,8 +155,8 @@ try {
   assert.match(await get('/404.html'),/content="noindex"/);
   assert.equal((await fetch(base+'/does-not-exist.html')).status,404);
   assert.match(await get('/bmi-calculator.html'),/22\.9 kg/);
-  if (config.demo) assert.doesNotMatch(await get('/contact.html'),/mailto:hello@example.com/);
-  const report = ['# CalcHub route inventory','','Generated from the initial HTML of '+rows.length+' canonical routes. The homepage alias and 404 are excluded.','','| Route | SEO title | Meta description |','|---|---|---|',...rows.map(row=>'| '+row.map(s=>s.replaceAll('|','\\|')).join(' | ')+' |')];
+  assert.ok((await get('/contact.html')).includes('mailto:'+config.email));
+  const report = ['# CalculatorLink route inventory','','Generated from the initial HTML of '+rows.length+' canonical routes. The homepage alias and 404 are excluded.','','| Route | SEO title | Meta description |','|---|---|---|',...rows.map(row=>'| '+row.map(s=>s.replaceAll('|','\\|')).join(' | ')+' |')];
   await writeFile('SEO-ROUTES.md',report.join('\n')+'\n');
   console.log('Verified '+rows.length+' HTTP pages, '+cards.length+' catalog entries, '+[...links.values()].flat().length+' internal links, metadata, schema fields, sitemap and robots. '+(preview?'Demo noindex.':'Public indexable.'));
 } finally { await server.close(); }

@@ -1,4 +1,4 @@
-# CalcHub technical SEO audit
+# CalculatorLink technical SEO audit
 
 [All 145 canonical paths, titles and descriptions](SEO-ROUTES.md) were read from generated HTML. The project has 133 calculators, one property directory, five category directories and six information pages. All calculators is the homepage. The financial directory lives at /financial-calculator.html. The compatibility file /calculators.html points its canonical to / and stays outside the sitemap. Old hash bookmarks and category queries resolve in React. Internal links use ordinary HTML anchors.
 
@@ -26,7 +26,7 @@ Keep demo builds private. Demo pages intentionally carry noindex,follow. The loc
 ## Files created
 
 - SEO-AUDIT.md, SEO-ROUTES.md, vite.config.js
-- public/calchub-calculators.png
+- public/calculatorlink-calculators.png
 - scripts/check-browser.mjs
 - src/catalog.js, src/routes.js, src/seo.js, src/crawl.js
 - src/guides.js, src/legacy-examples.js, src/LegacyCalculator.jsx, src/ToolLink.jsx
@@ -39,4 +39,4 @@ Keep demo builds private. Demo pages intentionally carry noindex,follow. The loc
 - src/CalculatorLearning.jsx, src/learning.js, src/site-pages.js, src/site-config.json
 - src/finance/FinancialCalculator.jsx, src/finance/loans.js (removed a redundant duplicate rate key)
 
-Generated dist output includes index.html for /, one HTML file per other listed path, calculators.html, 404.html, robots.txt, sitemap.xml, calchub-calculators.png and hashed CSS and JavaScript in assets/. The workspace had no Git repository. This inventory covers the source edits and generated outputs from this task.
+Generated dist output includes index.html for /, one HTML file per other listed path, calculators.html, 404.html, robots.txt, sitemap.xml, calculatorlink-calculators.png and hashed CSS and JavaScript in assets/. The workspace had no Git repository. This inventory covers the source edits and generated outputs from this task.

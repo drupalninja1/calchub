@@ -9,7 +9,7 @@ const template = await readFile('dist/index.html','utf8');
 if (!template.includes('src="' + prefix + '/assets/') || template.includes('/src/main.jsx')) {
   throw Error('Expected the compiled Vite entry point under ' + prefix + '/assets/');
 }
-const server = await createServer({ configFile:false, server:{ middlewareMode:true,watch:null,hmr:false }, appType:'custom', optimizeDeps:{noDiscovery:true} });
+const server = await createServer({ mode:"prerender", configFile:false, server:{ middlewareMode:true,watch:null,hmr:false }, appType:'custom', optimizeDeps:{noDiscovery:true} });
 try {
   const {render} = await server.ssrLoadModule('/src/prerender.jsx');
   for (const path of [...routes.map(r=>r.path),'/calculators.html','/404.html']) {

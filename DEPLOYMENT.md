@@ -1,4 +1,4 @@
-# Publishing CalcHub
+# Publishing CalculatorLink
 
 The local demo is prepared for deployment, but it must not be submitted to AdSense with demo identity details. Approval is Google's decision; this project does not guarantee eligibility or approval.
 

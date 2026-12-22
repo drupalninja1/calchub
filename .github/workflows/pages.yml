@@ -1,4 +1,4 @@
-name: Build and deploy CalcHub
+name: Build and deploy CalculatorLink
 
 on:
   push:

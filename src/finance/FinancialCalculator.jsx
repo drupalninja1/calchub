@@ -29,7 +29,7 @@ function Schedule({ output }) {
   function download() {
     const csv = [output.columns.map(key => key === 'period' ? period : columnNames[key]).join(','), ...rows.map(row => output.columns.map(key => typeof row[key] === 'number' ? (key === 'period' ? row[key] : row[key].toFixed(2)) : '').join(','))].join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'calchub-schedule.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const link = document.createElement('a'); link.href = url; link.download = 'calculatorlink-schedule.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <section className="financial-section">
     <div className="section-title"><h2>Detailed schedule</h2><div className="schedule-actions">

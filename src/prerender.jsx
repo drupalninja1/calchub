@@ -30,7 +30,7 @@ function Head({route}) {
 export function render(template,path) {
   const route = byPath.get(path) || resolveRoute(new URL(path,'https://preview.invalid'));
   if (!route) return template.replace(/<script type="module"[^>]*><\/script>/g,'')
-    .replace('</head>','<title>Page not found | CalcHub</title><meta name="robots" content="noindex"></head>')
+    .replace('</head>','<title>Page not found | CalculatorLink</title><meta name="robots" content="noindex"></head>')
     .replace('<div id="root"></div>','<main><h1>Page not found</h1><a href="' + sitePath('/') + '">Browse calculators</a></main>');
   const head = renderToStaticMarkup(<Head route={route}/>);
   const body = renderToString(<App initialUrl={route.path} ServerDetail={ServerDetail}/>);

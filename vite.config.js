@@ -6,7 +6,6 @@ import { prefix } from './src/base.js';
 
 export default defineConfig(({command,isPreview}) => ({
   base: command === 'build' || isPreview ? prefix + '/' : '/',
-  define: { __CALCHUB_LOCAL__: JSON.stringify(command === 'serve' && !isPreview) },
   appType:'mpa',
   plugins: [{
     name:'calculator-pages',
@@ -18,7 +17,12 @@ export default defineConfig(({command,isPreview}) => ({
     },
     configureServer(server) {
       server.middlewares.use(async (req,res,next)=>{
-        const path = new URL(req.url,'http://localhost').pathname;
+        const {pathname:path, search} = new URL(req.url,'http://localhost');
+        // Accept bookmarks from the GitHub Pages build on the local server.
+        if (prefix && path.startsWith(prefix + '/')) {
+          res.writeHead(302, { Location: '/' + path.slice(prefix.length).replace(/^\/+/, '') + search });
+          return res.end();
+        }
         if (req.method!=='GET' || !(path==='/' || path.endsWith('.html') || ['/robots.txt','/sitemap.xml'].includes(path))) return next();
         try {
           const { crawlFiles } = await server.ssrLoadModule('/src/crawl.js');

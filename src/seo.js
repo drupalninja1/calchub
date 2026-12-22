@@ -4,10 +4,10 @@ import { config } from './site-pages.js';
 import { siteUrl } from './base.js';
 export const origin = siteUrl ? siteUrl.replace(/\/$/, '') : config.origin ? new URL(config.origin).origin : 'http://127.0.0.1:4173';
 export const preview = config.demo || !config.origin;
-export const imagePath = '/calchub-calculators.png';
+export const imagePath = '/calculatorlink-calculators.png';
 export function metadata(route) {
   const { label, intro, path } = route;
-  const title = label.includes('CalcHub') ? label : label + ' | CalcHub';
+  const title = label.includes('CalculatorLink') ? label : label + ' | CalculatorLink';
   const url = origin + path;
   const image = origin + imagePath;
   const organization = { '@type':'Organization', '@id':origin+'/#organization', name:config.name, url:origin+'/' };
@@ -20,7 +20,7 @@ export function metadata(route) {
     if (!route.directory) graph.push({ '@type':'WebApplication', name:label, url, description:intro,
       applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isPartOf:{'@id':site['@id']} });
   }
-  const alt = 'CalcHub online calculators for finance, health, math and everyday tasks';
+  const alt = 'CalculatorLink online calculators for finance, health, math and everyday tasks';
   return { title, url, tags:{
     description:intro, robots:preview ? 'noindex,follow' : 'index,follow',
     'og:title':title, 'og:description':intro, 'og:url':url, 'og:type':'website', 'og:site_name':config.name,

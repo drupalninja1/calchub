@@ -11,7 +11,7 @@ export const categories = {
 };
 export const categoryUrl = key => categories[key][0];
 export const routes = [
-  {path:'/sitemap.html', sitemap:true, label:'Sitemap', intro:'Browse calculators alphabetically within each category, jump to a tool or find CalcHub policies and contact information.'},
+  {path:'/sitemap.html', sitemap:true, label:'Sitemap', intro:'Browse calculators alphabetically within each category, jump to a tool or find CalculatorLink policies and contact information.'},
   ...Object.entries(categories).map(([cat,[path,label,intro]]) => ({path,label,intro,cat})),
   ...cards,
   ...Object.entries(pages).map(([info,p]) => ({info,path:'/'+info+'.html',label:p.title,intro:p.intro}))

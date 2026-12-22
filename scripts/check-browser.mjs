@@ -32,6 +32,9 @@ async function check(routes,base) {
       const el=selector=>doc.querySelector(selector);
       await until(()=>el('h1')?.textContent.includes(label) && el('button.mobile-menu-toggle'));
       await wait(50);
+      const brand=el('.site-header .site-brand');
+      if(!brand.querySelector('img')?.naturalWidth || brand.textContent!=='CalculatorLink') throw Error('brand');
+      if(Math.abs(brand.getBoundingClientRect().top-el('.theme-toggle').getBoundingClientRect().top)>15) throw Error('mobile header wrapped');
       el('.mobile-menu-toggle').click();
       await until(()=>el('.mobile-menu-toggle').ariaExpanded==='true');
       el('.mobile-menu-toggle').click();
@@ -91,6 +94,10 @@ const server=createServer(async(req,res)=>{
   try {
     const rawPath=new URL(req.url,'http://localhost').pathname;
     const path=routePath(rawPath);
+    if(rawPath===prefix+'/apple-touch-icon.png') {
+      res.setHeader('Content-Type','image/png');
+      return res.end(await readFile('dist/apple-touch-icon.png'));
+    }
     if(rawPath==='/check') {
       res.setHeader('Content-Type','text/html; charset=utf-8');
       return res.end('<!doctype html><body><script>('+check.toString()+')('+JSON.stringify(routes.map(r=>[r.path,r.label,r.family,r.directory]))+','+JSON.stringify(prefix)+')</script>');
@@ -106,7 +113,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 try {
-  const profile=await mkdtemp(join(tmpdir(),'calchub-check-'));
+  const profile=await mkdtemp(join(tmpdir(),'calculatorlink-check-'));
   const {stdout}=await promisify(execFile)(process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     ['--headless','--disable-background-networking','--no-first-run','--disable-extensions','--user-data-dir='+profile,'--dump-dom','--virtual-time-budget=240000','http://127.0.0.1:'+server.address().port+'/check'],
     {windowsHide:true,timeout:120000,maxBuffer:4000000});
