@@ -21,7 +21,7 @@ async function check(routes,base) {
   frame.width = 360;
   frame.height = 780;
   document.body.append(frame);
-  let count = 0, financialModes = 0;
+  let count = 0, testedModes = 0;
   for (const [path,label,family,directory] of routes) {
     try {
       await new Promise(resolve=>{frame.onload=resolve;frame.src=base+path;});
@@ -39,7 +39,7 @@ async function check(routes,base) {
       await until(()=>el('.mobile-menu-toggle').ariaExpanded==='true');
       el('.mobile-menu-toggle').click();
       if (family==='legacy') await until(()=>el('.res')?.textContent.length);
-      else if (family==='finance' && !directory) {
+      else if (family && !directory) {
         const tabs = [...doc.querySelectorAll('[role=tab]')];
         for (const tab of tabs.length ? tabs : [null]) {
           if (tab) tab.click();
@@ -66,14 +66,10 @@ async function check(routes,base) {
           await wait(50);
           if (!original || el('.form-error') || el('.result-main')?.innerText!==original) throw Error(name+' calculation');
           if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1) throw Error(name+' overflow');
-          financialModes++;
+          testedModes++;
         }
       }
-      else if(family && !directory){
-        el('.calculate-button').click();
-        await wait(75);
-        if (el('.form-error') || !el('.result-main')) throw Error('calculation failed');
-      }
+
       if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1) throw Error('overflow '+doc.documentElement.scrollWidth);
       if(doc.querySelectorAll('h1').length!==1 || !doc.title.includes(label) || !el('link[rel=canonical]').href.endsWith(path)) throw Error('head');
       if(path==='/math-calculators.html'){
@@ -83,11 +79,21 @@ async function check(routes,base) {
         frame.contentWindow.history.back();
         await until(()=>doc.title.startsWith('Math calculators'));
       }
+      if (!el('footer .brand-icon')?.naturalWidth) throw Error('footer logo');
+      for (const width of [768,1440]) {
+        frame.width=width;
+        const root=doc.documentElement;
+        if(root.scrollWidth>root.clientWidth+1) throw Error('overflow at '+width);
+        const nav=el('.primary-navigation');
+        if(!nav.offsetWidth) throw Error('navigation at '+width);
+        if(!el('footer a[href$="contact.html"]')) throw Error('contact link');
+      }
+      frame.width=360;
       count++;
-    } catch (e) { errors.push(path+' '+e.message); }
+    } catch (e) { frame.width=360; errors.push(path+' '+e.message); }
   }
   frame.remove();
-  document.body.textContent=JSON.stringify({count,financialModes,errors});
+  document.body.textContent=JSON.stringify({count,testedModes,errors});
   document.title='finished';
 }
 const server=createServer(async(req,res)=>{
@@ -119,7 +125,7 @@ try {
     {windowsHide:true,timeout:120000,maxBuffer:4000000});
   assert.ok(stdout.includes('<title>finished</title>'),stdout.slice(-450));
   const report=JSON.parse(stdout.match(/<body>(.*)<\/body>/s)[1]);
-  console.log(report.financialModes+' financial modes checked. ',report.count+' pages passed at 360px. '+report.errors.length+' browser errors.',report.errors.slice(0,10));
+  console.log(report.testedModes+' modes checked. ',report.count+' pages passed at 360, 768 and 1440px. '+report.errors.length+' browser errors.',report.errors.slice(0,10));
   assert.equal(report.errors.length,0);
   assert.equal(report.count,routes.length);
 } finally {server.close();}

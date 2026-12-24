@@ -25,7 +25,7 @@ export default function InfoPage({ id }) {
    <p>If an answer looks wrong, <a href={sitePath('/contact.html')}>report a calculation issue</a> with the page link and sample numbers. Leave out personal financial or medical information. Our <a href={sitePath('/editorial-policy.html')}>editorial policy</a> explains how we handle corrections.</p>
  </section>}
  {id === 'contact' && <section><h2>Email</h2><a href={`mailto:${config.email}`}>{config.email}</a></section>}
- {id === 'privacy' && <p><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">How Google uses information from partner sites</a></p>}
+ {id === 'privacy' && <p>For privacy questions, <a href={sitePath('/contact.html')}>contact CalculatorLink</a>.</p>}
  <nav className="info-links" aria-label="Website information">{Object.entries(pages).filter(([key]) => key !== id).map(([key, item]) => <a key={key} href={sitePath(`/${key}.html`)}>{item.title}</a>)}</nav>
  </article>;
 }

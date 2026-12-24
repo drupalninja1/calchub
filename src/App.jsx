@@ -29,16 +29,18 @@ const topicPaths = {
   Everyday:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 15l3 3 5-5'
 };
 
+const searchTerms = new Map(cards.map(t=>[t.id,[t.name,t.label,t.desc,t.group].join(' ').toLowerCase()]));
 function Directory({category,query,navigate}) {
+  const term=query.trim().toLowerCase();
   const [,label,intro] = categories[category];
   const list = cards.filter(t => (category === 'All' || t.cat === category) &&
-    (!query || (t.name+' '+t.desc).toLowerCase().includes(query.trim().toLowerCase())));
+    (!term || searchTerms.get(t.id).includes(term)));
   const groupOf = tool => category === 'All' ? tool.cat : tool.group || 'Bills & tips';
   const groups = category === 'All'
     ? Object.keys(categories).filter(key => key !== 'All')
     : [...new Set(list.map(groupOf))];
   function grid(items) {
-    if (!items.length) return <p role="status">No calculators found.</p>;
+    if (!items.length) return <p role="status">No matching calculator. Try a shorter search or clear the search field.</p>;
     if (category === 'All') return <ul className="home-tool-links">
       {items.map(tool => <li key={tool.id}>
         <ToolLink tool={tool} navigate={navigate}>{tool.label}</ToolLink>

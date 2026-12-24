@@ -12,12 +12,15 @@ export function metadata(route) {
   const image = origin + imagePath;
   const organization = { '@type':'Organization', '@id':origin+'/#organization', name:config.name, url:origin+'/' };
   const site = { '@type':'WebSite', '@id':origin+'/#website', name:config.name, url:origin+'/', publisher:{'@id':organization['@id']} };
-  const graph = [organization,site];
+  const page = {'@type':route.info==='about'?'AboutPage':route.info==='contact'?'ContactPage':'WebPage',
+    '@id':url+'#page', url, name:label, description:intro, inLanguage:'en-US', isPartOf:{'@id':site['@id']}};
+  const graph = [organization,site,page];
   if (route.id) {
     const [parent,name] = categories[route.cat];
     graph.push({ '@type':'BreadcrumbList', itemListElement:[[name,origin+parent],[label,url]].map(([name,item],i) =>
       ({ '@type':'ListItem', position:i+1, name, item })) });
-    if (!route.directory) graph.push({ '@type':'WebApplication', name:label, url, description:intro,
+    if (!route.directory) page.mainEntity={'@id':url+'#calculator'};
+    if (!route.directory) graph.push({ '@type':'WebApplication','@id':url+'#calculator', name:label, url, description:intro,
       applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isPartOf:{'@id':site['@id']} });
   }
   const alt = 'CalculatorLink online calculators for finance, health, math and everyday tasks';

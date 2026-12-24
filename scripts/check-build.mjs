@@ -89,7 +89,22 @@ try {
     assert.equal(schema['@context'],'https://schema.org');
     const graph = Object.fromEntries(schema['@graph'].map(n=>[n['@type'],n]));
     assert.equal(graph.WebSite.url,origin+'/');
+    const page=graph.WebPage || graph.AboutPage || graph.ContactPage;
+    assert.equal(page.url,canonical,path);
+    assert.equal(page.description,description,path);
+    assert.equal(page.isPartOf['@id'],graph.WebSite['@id']);
+    if (graph.WebApplication) assert.equal(page.mainEntity['@id'],graph.WebApplication['@id']);
+    if (!preview) assert.ok(!head.includes('drupalninja1.github.io'),path);
+    assert.equal(new Set(schema['@graph'].map(x=>x['@type'])).size,schema['@graph'].length);
     assert.equal(graph.Organization.name,config.name);
+    const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(ids).size,ids.length,path+' duplicate id');
+    for(const [,id] of html.matchAll(/<label[^>]* for="([^"]+)"/g)) assert.ok(ids.includes(id),path+' missing control '+id);
+    for(const [,img] of html.matchAll(/<img ([^>]+)>/g)) {
+      assert.match(img,/alt="[^"]*"/);
+      assert.match(img,/width="\d+"/);
+      assert.match(img,/height="\d+"/);
+    }
     assert.equal(graph.WebSite.publisher['@id'],graph.Organization['@id']);
     assert.ok(!graph.FAQPage);
     assert.equal(!!graph.WebApplication,!!route.id && !route.directory);

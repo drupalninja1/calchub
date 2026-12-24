@@ -1,17 +1,25 @@
 // Pure financial primitives. Rates passed to payment/presentValue are per-period decimals.
 export function requireThat(condition, message) { if (!condition) throw new Error(message); }
 export const sum = values => values.reduce((total, value) => total + value, 0);
-export const money = (value, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
-export const number = value => new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(value);
+const formats = new Map();
+function format(value, currency) {
+  if (!Number.isFinite(value)) throw new Error('Result outside the supported range. Check amounts, rates and term.');
+  if (!formats.has(currency)) formats.set(currency,new Intl.NumberFormat('en-US',currency
+    ? {style:'currency',currency,maximumFractionDigits:2}
+    : {maximumFractionDigits:3}));
+  return formats.get(currency).format(value === 0 ? 0 : value);
+}
+export const money = (value, currency = 'USD') => format(Math.abs(value)<.005 ? 0 : value,currency);
+export const number = value => format(value);
 export const percent = value => `${number(value)}%`;
 export function payment(principal, rate, periods, residual = 0, due = false) {
   requireThat(periods > 0 && rate > -1, 'Use a positive term and a valid interest rate.');
-  const result = Math.abs(rate) < 1e-12 ? (principal - residual) / periods : (principal - residual / (1 + rate) ** periods) * rate / (1 - (1 + rate) ** -periods);
+  const result = rate === 0 ? (principal - residual) / periods : (principal - residual / (1 + rate) ** periods) * rate / -Math.expm1(-periods * Math.log1p(rate));
   return result / (due ? 1 + rate : 1);
 }
 export function futureValue(principal, contribution, rate, periods, due = false) {
   const growth = (1 + rate) ** periods;
-  return principal * growth + contribution * (Math.abs(rate) < 1e-12 ? periods : (growth - 1) / rate) * (due ? 1 + rate : 1);
+  return principal * growth + contribution * (rate === 0 ? periods : Math.expm1(periods * Math.log1p(rate)) / rate) * (due ? 1 + rate : 1);
 }
 export function presentValue(amount, rate, periods) { return amount / (1 + rate) ** periods; }
 export function periodicRate(annualPercent, compound = 12, frequency = 12) {
@@ -41,7 +49,7 @@ export function amortize({ principal, rate, periods, pay = payment(principal, ra
     const charge = balance * rate;
     const amount = Math.min(balance + charge, pay + extra + (period % frequency === 0 ? annualExtra : 0) + (period === lumpPeriod ? lump : 0));
     const capital = amount - charge;
-    balance = Math.max(0, balance - capital); interest += charge; paid += amount;
+    balance = amount === balance + charge ? 0 : Math.max(0, balance - capital); interest += charge; paid += amount;
     rows.push({ period, payment: amount, interest: charge, principal: capital, balance });
   }
   requireThat(balance < .01, 'Payoff exceeds 1,000 years. Increase your payment.');

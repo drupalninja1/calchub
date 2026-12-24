@@ -15,10 +15,18 @@ export function validate(mode, values) {
   for (const field of mode.fields) {
     if (field.showWhen && !field.showWhen(values)) continue;
     const value = values[field.key];
+    if (value == null || !String(value).trim()) throw new Error('Enter a valid '+field.label.toLowerCase()+'.');
+    if (field.type === 'select' && !field.options.some(([, option])=>String(option)===String(value)))
+      throw new Error('Select a valid '+field.label.toLowerCase()+'.');
+    if (field.type === 'date') {
+      const day = new Date(value+'T00:00:00Z');
+      if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0,10)!==value || value.startsWith('0000'))
+        throw new Error('Enter a valid calendar date for '+field.label+'.');
+    }
     if (field.type === 'number') {
       if (value === '' || !Number.isFinite(Number(value))) throw new Error(`Enter a valid ${field.label.toLowerCase()}.`);
       if (Number(value) < field.min || Number(value) > field.max) throw new Error(`${field.label} must be between ${field.min} and ${field.max}.`);
       if (field.integer && !Number.isInteger(Number(value))) throw new Error(`${field.label} must be a whole number.`);
-    } else if (!String(value).trim()) throw new Error(`Enter ${field.label.toLowerCase()}.`);
+    }
   }
 }

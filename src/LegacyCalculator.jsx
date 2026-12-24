@@ -1,6 +1,6 @@
 import { sitePath } from './base.js';
 import MoneyInput from './finance/MoneyInput.jsx';
-import { examples } from './legacy-examples.js';
+import { examples, methods, checks } from './legacy-examples.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import DOMPurify from 'dompurify';
 import { Guide } from './CalculatorLearning.jsx';
@@ -16,6 +16,7 @@ export function initialValues(tool) {
 
 export default function Calculator({ tool, onBack, navigate }) {
   const guide = guideFor(tool);
+  const [question,answer]=checks[tool.id];
   const [ready,setReady] = useState(false);
   useEffect(()=>setReady(true),[]);
   const [values, setValues] = useState(() => initialValues(tool));
@@ -24,16 +25,17 @@ export default function Calculator({ tool, onBack, navigate }) {
   useEffect(() => { heading.current?.focus({preventScroll:true}); }, []);
   const result = useMemo(() => {
     if (!ready) return '';
-    if (Object.values(values).some(value => value === '')) return 'Please fill in all fields.';
+    if (Object.values(values).some(value => !String(value).trim())) return 'Please fill in all fields.';
     try {
       return DOMPurify.sanitize(tool.calc(values));
-    } catch {
+    } catch (err) {
+      if (err.message.startsWith("Enter up to")) return err.message;
       return 'Please check your inputs and try again.';
     }
   }, [tool, values, revision, ready]);
 
   return <><section className="panel" aria-labelledby="calculator-title">
-    <a className="back" href={sitePath(categoryUrl(tool.cat))} onClick={e=>{e.preventDefault();onBack();}}>← {categories[tool.cat][1]}</a>
+    <a aria-label={"Back to "+categories[tool.cat][1]} className="back" href={sitePath(categoryUrl(tool.cat))} onClick={e=>{e.preventDefault();onBack();}}>← {categories[tool.cat][1]}</a>
     <h1 id="calculator-title" ref={heading} tabIndex={-1} style={{ margin: 0 }}><span aria-hidden="true">{tool.ic}</span> {tool.label}</h1>
     <p className="sub" style={{ margin: '2px 0 0' }}>{tool.intro}</p>
     <div className="form">
@@ -62,9 +64,11 @@ export default function Calculator({ tool, onBack, navigate }) {
     {['pw', 'rnd'].includes(tool.id) && <button className="chip" onClick={() => setRevision(value => value + 1)}>Generate again</button>}
     <div className="res" aria-live="polite" aria-atomic="true" dangerouslySetInnerHTML={{ __html: result }} />
   </section>
-  <Guide tool={tool} steps={[guide.step, 'Check '+tool.fields.map(f=>f[1]).join(', ')+'.',
+  <Guide tool={tool} comparison={{question,answer}} steps={[guide.step, 'Check '+tool.fields.map(f=>f[1]).join(', ')+'.',
     ['pw','rnd'].includes(tool.id) ? 'Choose Generate again for another result.' : 'Read the updated result below the inputs as you edit.']} features={tool.desc}/>
-  <section className="financial-section"><h2>Example</h2><p>{examples[tool.id]}</p></section>
+  <section className="financial-section"><h2>How this calculator works</h2>
+    <p className="formula">{methods[tool.id]}</p>
+    <h3>Example</h3><p>{examples[tool.id]}</p></section>
   <nav className="financial-section related-calculators related-inline" aria-label="Related calculators"><h2>Related calculators</h2>
     {guide.links.map(key => <ToolLink key={key} tool={cards.find(c=>guideKey(c)===key)} navigate={navigate}/>)}
   </nav></>;

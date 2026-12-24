@@ -145,8 +145,8 @@ Generated from the initial HTML of 146 canonical routes. The homepage alias and 
 | /dew-point-calculator.html | Dew Point Calculator \| CalculatorLink | Estimate the dew point in Celsius from air temperature and relative humidity. |
 | /base64-url-encoder.html | Base64 & URL Encoder \| CalculatorLink | Convert text to Base64 and a URL-encoded component to compare the two representations side by side. |
 | /about.html | About Us \| CalculatorLink | CalculatorLink brings free calculators for money, health, math and everyday tasks together in one place. You can use them without creating an account. |
-| /contact.html | Contact & corrections \| CalculatorLink | Report an incorrect result, unclear input or broken calculator. See which details help reproduce a problem and what information to leave out. |
+| /contact.html | Contact & corrections \| CalculatorLink | Contact CalculatorLink about a result, accessibility problem or privacy question. A page link and a short example help us investigate calculation errors. |
 | /privacy.html | Privacy policy \| CalculatorLink | Last updated 2026-12-01. Read how CalculatorLink handles calculator inputs, hosting logs, currency requests and contact messages. |
 | /terms.html | Terms of use \| CalculatorLink | Review the terms for using CalculatorLink, including how to interpret estimates, check assumptions and use its educational tools. |
-| /disclaimer.html | Calculation disclaimer \| CalculatorLink | Know what a calculated answer can—and cannot—tell you. |
+| /disclaimer.html | Calculation disclaimer \| CalculatorLink | Understand how rounding, measurement errors, payment assumptions and screening limits affect the estimates you see on CalculatorLink. |
 | /editorial-policy.html | Editorial & calculation policy \| CalculatorLink | See how CalculatorLink documents formulas, works through examples, identifies limitations and handles calculator corrections. |

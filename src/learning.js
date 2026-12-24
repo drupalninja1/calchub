@@ -3,6 +3,13 @@ import { guideKey } from './guides.js';
 
 // Different use cases can share a calculation engine. Keep the live defaults intact.
 const cases = {
+  mortgage: ['Subtract $80,000 from $400,000 to get a $320,000 loan. At 6% the first month costs $1,600 in interest. Of the $1,918.56 installment, about $318.56 reduces principal. Add $400 for tax and $125 for insurance to reach $2,443.56 for the month.', {}],
+  refinance: ['The remaining loan costs $706.78 monthly. The replacement costs $687.89. Dividing $5,000 in fees by the roughly $18.89 difference gives about 265 months. The new term ends after 240 months, so the monthly difference alone cannot measure the full benefit. Compare the total interest as well.', {}],
+  rent: ['Divide $60,000 by 12 for $5,000 per month. The 30% rent target allows $1,500. The 40% total limit allows $2,000 less $300 of debt, or $1,700. The smaller amount sets the rent budget. Leave room for utilities and moving costs.', {}],
+  'house-affordability': ['Monthly income is about $8,333. The housing ratio allows $2,333 per month, below the $2,600 left by the total debt limit. After $525 of taxes and insurance, around $1,808 is available for the mortgage. Divide the resulting principal by 0.80 to include the 20% down payment.', {}],
+  bmi: ['Convert 175 cm to 1.75 m, then square it to get 3.0625 m². Dividing 70 kg by 3.0625 gives 22.86 kg/m² before rounding. Adult screening categories cannot distinguish muscle from fat.', {}],
+  calorie: ['For this example the resting equation gives 700 + 1,093.75 − 150 + 5 = 1,648.75 kcal/day. Multiply by 1.55 to estimate about 2,556 kcal/day. The activity setting is an assumption, so a different routine changes the estimate.', {}],
+  tax: ['In this 2026 US single-filer example, subtract the $16,100 standard deduction from $85,000. The first $12,400 of taxable income contributes $1,240, the next $38,000 contributes $4,560 and the last $18,500 contributes $4,070. Compare the $9,870 total with withholding, which is a prepayment.', {}],
   'mortgage-amortization': ['A borrower adds 150 to principal each month. Compare the balance after twelve installments with the same mortgage at zero extra payment.', {extra:150}],
   'mortgage-payoff': ['Apply a single 5,000 payment at month 24 of a loan with fifteen years left. Moving the same payment to month 12 changes the interest saved.', {principal:185000,years:15,lump:5000,lumpPeriod:24}],
   'mortgage-uk': ['A buyer puts down £45,000 on a £300,000 home. The balance is £255,000 before interest. Recurring costs here are illustrative and can be replaced with your own quotes.', {price:300000,down:45000,years:25,tax:0,insurance:360}],
@@ -24,7 +31,7 @@ const cases = {
   'business-loan': ['A business finances equipment over five years and pays a fee from the advance. Compare the available cash with the amount on the equipment invoice.', {principal:75000,years:5,fees:1500}],
   'personal-loan': ['A 300 fee is withheld from a 10,000 loan. The borrower receives 9,700 initially, while payments are calculated on the full balance.', {principal:10000,years:3,rate:9,fees:300}],
   'home-equity-loan': ['A renovation uses 35,000 plus 800 in financed fees. Compare the payment with a scenario that covers the fees separately at closing.', {principal:35000,years:12,fees:0,financed:800}],
-  bmr: ['This resting estimate uses the equation selected below. Keeping measurements constant and changing the activity setting gives a way to separate resting and daily energy.', {age:42,height:168,weight:64,sex:'female'}],
+  bmr: ['For the selected equation, 10 × 64 + 6.25 × 168 − 5 × 42 − 161 gives 1,319 kcal/day at rest. Activity affects the daily energy estimate separately.', {age:42,height:168,weight:64,sex:'female'}],
   tdee: ['The light activity setting scales resting energy by 1.375. Compare the result with the sedentary setting for the same measurements to see the multiplier effect.', {activity:1.375}],
   pregnancy: ['Using the first day of the last period as the reference, the selected observation is exactly 70 days later. This corresponds to ten completed weeks.', {lmp:'2026-01-01',cycle:28,asOf:'2026-03-12'}],
   'pregnancy-conception': ['A known due date can be used as a reference for a backward estimate. The result describes the model timeline and cannot identify a particular encounter.', {method:'due',due:'2026-10-08',asOf:'2026-03-12'}],
@@ -46,5 +53,30 @@ export function exampleFor(mode,tool) {
     if (currency) return [f.label, value.toLocaleString('en-US',{style:'currency',currency})];
     return [f.label, f.type==='select' ? f.options.find(option=>option[1]===value)[0] : String(value)];
   });
-  return {inputs,context,output:mode.calculate(values)};
+  const output=mode.calculate(values);
+  return {inputs,context,output, comparison:compareExample(mode,values,output)};
+}
+
+// Change one visible input only. Never describe a comparison if the result did not change.
+function compareExample(mode, values, original) {
+  const format=(field,x)=>field.currency
+    ? x.toLocaleString('en-US',{style:'currency',currency:field.currency})
+    : String(x);
+  const fields=mode.fields.filter(f=>f.type==='number' && values[f.key]>0 &&
+    (!f.showWhen || f.showWhen(values)));
+  for(const f of fields.slice(0,3)) {
+    const start=values[f.key];
+    const step=f.integer ? 1 : Math.max(.01,Math.round(start*10)/100);
+    const end=Number((start+step).toFixed(4));
+    if(end>f.max || end===start) continue;
+    const next={...values,[f.key]:end};
+    try {
+      validate(mode,next);
+      const alt=mode.calculate(next);
+      if(alt.value===original.value || alt.label!==original.label || /NaN|Infinity|∞/.test(alt.value)) continue;
+      return {question:'What changes if I increase '+f.label+' in this example?',
+        answer:'Changing '+format(f,start)+' to '+format(f,end)+' while keeping the other sample inputs fixed changes “'+original.label+'” from '+original.value+' to '+alt.value+'.'};
+    } catch { /* Some fields have additional constraints in the calculation itself. */ }
+  }
+  return null;
 }

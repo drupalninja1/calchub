@@ -154,3 +154,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .tile-link:hover {transform: none}
 }
+
+/* Calculator controls, long labels and keyboard navigation */
+main :is(input,select,textarea,button.chip,.calculate-button,.reset-button,.mode-tabs button) {min-height:44px}
+main :is(input,select,textarea) {max-width:100%;min-width:0;font-size:1rem}
+main :is(.finance-field,.form>div,.result-details dd,.example-inputs dd) {min-width:0;overflow-wrap:anywhere}
+main .estimate-note {font-size:.92rem;line-height:1.6;color:var(--mu);margin:18px 0}
+main .table-scroll:focus-visible,main .form-error:focus {outline:3px solid var(--accent);outline-offset:3px}
+main .mode-tabs button:focus-visible {outline-offset:-3px}
+main .mode-tabs [aria-selected=true]:focus-visible {outline-color:currentColor}
+main .result-details dd,.finance-table {font-variant-numeric:tabular-nums}
+main .formula,main .learning-section {overflow-wrap:anywhere}
+main .learning-section li+li {margin-top:.35rem}
+main .finance-table caption {text-align:left;padding:.5rem 0;color:var(--mu)}
+@media (max-width:560px) {
+  main .detail-heading h1 {font-size:clamp(1.5rem,7vw,1.9rem);overflow-wrap:anywhere}
+  main .mode-tabs button {flex:1 1 9rem}
+  main .breadcrumbs {flex-wrap:wrap;gap:6px}
+  main .result-heading {gap:8px;flex-wrap:wrap}
+  main .learning-section :is(ol,ul) {padding-left:1.25rem}
+  .site-footer .footer-top h2 {line-height:1.35}
+}

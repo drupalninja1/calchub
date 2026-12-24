@@ -71,7 +71,9 @@ function CalculatorForm({ tool, activeMode }) {
   function calculate(event) {
     event.preventDefault();
     try { validate(activeMode, values); const next = activeMode.calculate(values); setOutput(next); setError(''); setDirty(false); requestAnimationFrame(() => outputRef.current?.focus()); }
-    catch (error) { setError(error.message || 'Please check your inputs.'); setOutput(null); }
+    catch (error) { setDirty(false);
+      requestAnimationFrame(()=>document.getElementById('calculation-error')?.focus());
+      setError(error.message || 'Please check your inputs.'); setOutput(null); }
   }
   async function loadRate() {
     const version = ++versionRef.current; requestRef.current?.abort(); const controller = new AbortController(); requestRef.current = controller;
@@ -88,15 +90,15 @@ function CalculatorForm({ tool, activeMode }) {
   }
   return <>
     <div className="calculator-workspace">
-      <form className="finance-form" onSubmit={calculate} noValidate>
+      <form aria-label={activeMode.name} className="finance-form" onSubmit={calculate} noValidate>
         <h2>Your inputs</h2>
         {activeMode.fields.filter(field => !field.showWhen || field.showWhen(values)).map(field => <div className={`finance-field${field.type === 'textarea' ? ' wide' : ''}`} key={field.key}>
           <label htmlFor={`finance-${field.key}`}>{field.label}</label>
-          {field.currency || (tool.id === 'currency-calculator' && field.key === 'amount') ? <MoneyInput id={'finance-'+field.key} currency={field.currency || values.from} min={field.min} max={field.max} value={values[field.key]} onChange={event=>update(field,event.target.value)}/> : field.type === 'select' ? <select id={`finance-${field.key}`} value={values[field.key]} onChange={event => update(field, event.target.value)}>{field.options.map(([label, value]) => <option key={`${label}-${value}`} value={value}>{label}</option>)}</select> : field.type === 'textarea' ? <textarea id={`finance-${field.key}`} value={values[field.key]} rows={5} aria-describedby={field.hint ? `hint-${field.key}` : undefined} onChange={event => update(field, event.target.value)} /> : <input id={`finance-${field.key}`} type={field.type} value={values[field.key]} min={field.min} max={field.max} step={field.integer ? 1 : 'any'} onInput={field.type === 'date' ? event => update(field, event.currentTarget.value) : undefined} onChange={event => update(field, event.target.value)} />}
+          {field.currency || (tool.id === 'currency-calculator' && field.key === 'amount') ? <MoneyInput id={'finance-'+field.key} currency={field.currency || values.from} min={field.min} max={field.max} value={values[field.key]} onChange={event=>update(field,event.target.value)} aria-describedby={field.hint ? "hint-"+field.key : undefined}/> : field.type === 'select' ? <select id={`finance-${field.key}`} value={values[field.key]} onChange={event => update(field, event.target.value)}>{field.options.map(([label, value]) => <option key={`${label}-${value}`} value={value}>{label}</option>)}</select> : field.type === 'textarea' ? <textarea id={`finance-${field.key}`} value={values[field.key]} rows={5} aria-describedby={field.hint ? `hint-${field.key}` : undefined} onChange={event => update(field, event.target.value)} /> : <input id={`finance-${field.key}`} type={field.type} value={values[field.key]} min={field.min} max={field.max} step={field.integer ? 1 : 'any'} onInput={field.type === 'date' ? event => update(field, event.currentTarget.value) : undefined} onChange={event => update(field, event.target.value)} />}
           {field.hint && <small id={`hint-${field.key}`}>{field.hint}</small>}
         </div>)}
-        {tool.id === 'currency-calculator' && <div className="wide"><button type="button" className="chip" disabled={fetching} onClick={loadRate}>{fetching ? 'Loading…' : 'Load reference exchange rate'}</button><p className="input-hint" role="status">{rateStatus || 'Enter a rate manually or fetch a dated reference rate. PKR may require a manual quote.'}</p></div>}
-        {error && <p className="form-error wide" role="alert">{error}</p>}
+        {tool.id === 'currency-calculator' && <div className="wide"><button type="button" className="chip" disabled={fetching} onClick={loadRate}>{fetching ? 'Loading…' : 'Load reference exchange rate'}</button><p className="input-hint" role="status">{rateStatus || 'Enter a rate manually or fetch a dated reference rate. If a pair is unavailable, enter a rate from your provider.'}</p></div>}
+        {error && <p className="form-error wide" id="calculation-error" tabIndex={-1} role="alert">{error}</p>}
         <div className="form-actions wide"><button className="calculate-button" type="submit">Calculate <span aria-hidden="true">→</span></button><button className="reset-button" type="button" onClick={() => { versionRef.current++; requestRef.current?.abort(); setFetching(false); const initial = defaults(activeMode); setValues(initial); setOutput(activeMode.calculate(initial)); setError(''); setDirty(false); setRateStatus(''); }}>Reset</button></div>
       </form>
       <section className="finance-result" aria-label="Calculation results" ref={outputRef} tabIndex={-1}>
@@ -115,8 +117,10 @@ function CalculatorForm({ tool, activeMode }) {
         </> : <p>Check the inputs and calculate again.</p>}
       </section>
     </div>
-    {output?.table && <section className="financial-section"><h2>{output.table.title}</h2><div className="table-scroll" role="region" aria-label={output.table.title} tabIndex={0}><table className="finance-table"><thead><tr>{output.table.headers.map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead><tbody>{output.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></section>}
-    {output?.schedule?.length > 0 && <Schedule key={`${activeMode.id}-${output.value}-${JSON.stringify(values)}`} output={output} />}
+    {!dirty && output?.table && <section className="financial-section"><h2>{output.table.title}</h2><div className="table-scroll" role="region" aria-label={output.table.title} tabIndex={0}><table className="finance-table"><caption>{output.table.rows.length} rows for {activeMode.name}</caption><thead><tr>{output.table.headers.map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead><tbody>{output.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></section>}
+    {!dirty && output?.schedule?.length > 0 && <Schedule key={activeMode.id} output={output} />}
+    {tool.health ? <p className="estimate-note">These estimates cannot diagnose a condition or determine treatment. Discuss personal results with a qualified healthcare professional.</p> :
+      tool.cat==='Finance' && <p className="estimate-note">Estimates use the amounts and assumptions shown. Actual charges, tax treatment and returns can vary. <a href={sitePath('/disclaimer.html')}>Calculation limits</a></p>}
     <CalculatorLearning tool={tool} mode={activeMode} />
     <article className="financial-section explanation">
       <h2>How this calculator works</h2><p>{activeMode.explanation}</p>
@@ -140,7 +144,17 @@ export default function FinancialCalculator({ tool, navigate, onBack, catalog })
     <div className="detail-heading"><span className="eyebrow">{tool.group}</span><h1 ref={heading} tabIndex={-1}>{tool.name}</h1><p>{tool.intro}</p></div>
     {tool.directory ? <section className="financial-section"><h2>Find your property calculator</h2><p>{guideFor(tool).step}</p><div className="faq-item"><h3>{guideFor(tool).question}</h3><p>{guideFor(tool).answer}</p></div><div className="directory-grid">{related.map(item => <ToolLink tool={item} navigate={navigate} key={item.id}><span>{item.ic}</span><strong>{item.name}</strong><small>{item.desc}</small></ToolLink>)}</div></section> : <div className="detail-layout">
       <div className="detail-primary">
-        {tool.modes.length > 1 && <div className="mode-tabs" role="tablist" aria-label="Calculation mode">{tool.modes.map(item => <button key={item.id} id={`tab-${item.id}`} role="tab" aria-selected={item.id === active} aria-controls="mode-panel" onClick={() => setActive(item.id)}>{item.name}</button>)}</div>}
+        {tool.modes.length > 1 && <div className="mode-tabs" role="tablist" aria-label="Calculation mode">{tool.modes.map(item => <button key={item.id} id={`tab-${item.id}`} role="tab" aria-selected={item.id === active} aria-controls="mode-panel" tabIndex={item.id===active ? 0 : -1}
+          onKeyDown={event=>{
+            const index=tool.modes.indexOf(item);
+            const count=tool.modes.length;
+            const target={Home:0,End:count-1,ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count}[event.key];
+            if (!Number.isInteger(target)) return;
+            event.preventDefault();
+            const id=tool.modes[target].id;
+            setActive(id);
+            document.getElementById('tab-'+id)?.focus();
+          }} onClick={() => setActive(item.id)}>{item.name}</button>)}</div>}
         <div id="mode-panel" role={tool.modes.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tool.modes.length > 1 ? `tab-${activeMode.id}` : undefined}><CalculatorForm key={activeMode.id} tool={tool} activeMode={activeMode} /></div>
       </div>
       <aside className="related-calculators"><h2>Related calculators</h2>{related.slice(0, 12).map(item => <ToolLink key={item.id} tool={item} navigate={navigate}>{item.name}</ToolLink>)}<button className="text-button" onClick={onBack}>Browse all {tool.detailed ? 'everyday' : tool.health ? 'health' : 'financial'} tools →</button></aside>
