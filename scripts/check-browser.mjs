@@ -46,6 +46,34 @@ async function check(routes,base) {
           await wait(50);
           const name = tab?.innerText || label;
           const original = el('.result-main')?.innerText;
+          if (path === '/mortgage-calculator.html') {
+            const toggle=el('#include-payment');
+            const hidden=()=>!toggle.checked && !el('#finance-lump') && !el('#finance-lumpPeriod');
+            if (!hidden()) throw Error('Optional payment shown by default');
+            toggle.click();
+            await until(()=>el('#finance-lump') && el('#finance-lumpPeriod'));
+            const set = Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLInputElement.prototype,'value').set;
+            for(const [id,amount] of [['lump','10000'],['lumpPeriod','8']]){
+              const field=el('#finance-'+id);
+              field.focus();
+              await wait(25);
+              set.call(field,amount);
+              field.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+              field.blur();
+              await wait(25);
+            }
+            const interest=()=>el('.result-details').textContent;
+            el('.calculate-button').click();
+            await until(()=>interest().includes('$326,647.60'));
+            toggle.click();
+            await until(hidden);
+            el('.calculate-button').click();
+            await until(()=>interest().includes('$370,682.20') && !el('.stale-note'));
+            toggle.click();
+            await until(()=>el('#finance-lump'));
+            el('.reset-button').click();
+            await until(hidden);
+          }
           const input = el('.dollar-field input');
           const before = input?.value;
           if (input) {
@@ -53,6 +81,36 @@ async function check(routes,base) {
             await wait(25);
             if (input.value !== before.replaceAll(',','') && Number(input.value)!==Number(before.replaceAll(',',''))) throw Error(name+' focus');
             const setter = Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLInputElement.prototype,'value').set;
+            if (path === '/personal-loan-calculator.html' && tab === (tabs[0] ?? null)) {
+              setter.call(input, '110000');
+              input.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+              input.blur();
+              await wait(40);
+              if (el('.result-main').innerText !== original) throw Error('Premature result update');
+              // Chrome's virtual clock advances timers without driving compositor frames.
+              const win = frame.contentWindow;
+              const {requestAnimationFrame, cancelAnimationFrame} = win;
+              win.requestAnimationFrame = cb => win.setTimeout(()=>cb(win.performance.now()),16);
+              win.cancelAnimationFrame = id => win.clearTimeout(id);
+              try {
+                el('.calculate-button').click();
+                await wait(150);
+                if (!frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                  const visible = el('.result-main strong [aria-hidden]')?.textContent;
+                  const amount = Number(visible?.replace(/[$,]/g,''));
+                  if (!(amount > 1110.21 && amount < 1221.23)) throw Error('Intermediate payment '+visible);
+                  if (!el('.result-details dd [aria-hidden]')) throw Error('No breakdown animation');
+                }
+                await until(()=>el('.result-main strong').textContent==='$1,221.23');
+              } finally {
+                win.requestAnimationFrame = requestAnimationFrame;
+                win.cancelAnimationFrame = cancelAnimationFrame;
+              }
+              el('.reset-button').click();
+              await wait(40);
+              input.focus();
+              await wait(25);
+            }
             setter.call(input, String(Number(input.value)+1));
             input.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
             input.blur();

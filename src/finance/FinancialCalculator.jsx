@@ -1,4 +1,5 @@
 import { sitePath } from '../base.js';
+import ResultValue from './ResultValue.jsx';
 import MoneyInput from './MoneyInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { defaults, validate } from './schema.js';
@@ -56,6 +57,9 @@ function CalculatorForm({ tool, activeMode }) {
   const [values, setValues] = useState(() => defaults(activeMode));
   const [output, setOutput] = useState(() => { try { return activeMode.calculate(defaults(activeMode)); } catch { return null; } });
   const [error, setError] = useState('');
+  const optionalPayment = tool.id === 'mortgage-calculator';
+  const [includePayment, setIncludePayment] = useState(false);
+  const [animate, setAnimate] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [rateStatus, setRateStatus] = useState('');
   const [fetching, setFetching] = useState(false);
@@ -70,7 +74,10 @@ function CalculatorForm({ tool, activeMode }) {
   }
   function calculate(event) {
     event.preventDefault();
-    try { validate(activeMode, values); const next = activeMode.calculate(values); setOutput(next); setError(''); setDirty(false); requestAnimationFrame(() => outputRef.current?.focus()); }
+    const inputs = optionalPayment && !includePayment
+      ? { ...values, lump: 0, lumpPeriod: 1 }
+      : values;
+    try { validate(activeMode, inputs); const next = activeMode.calculate(inputs); setAnimate(true); setOutput(next); setError(''); setDirty(false); requestAnimationFrame(() => outputRef.current?.focus()); }
     catch (error) { setDirty(false);
       requestAnimationFrame(()=>document.getElementById('calculation-error')?.focus());
       setError(error.message || 'Please check your inputs.'); setOutput(null); }
@@ -88,18 +95,37 @@ function CalculatorForm({ tool, activeMode }) {
     } catch (error) { if (error.name !== 'AbortError') setRateStatus('Reference rate unavailable for this pair or connection. Enter your bank’s quoted rate manually.'); }
     finally { if (version === versionRef.current) setFetching(false); }
   }
+  const fields = activeMode.fields.filter(field => !field.showWhen || field.showWhen(values));
+  const paymentFields = optionalPayment
+    ? fields.filter(field => field.key === 'lump' || field.key === 'lumpPeriod')
+    : [];
+  function renderField(field) {
+    return <div className={`finance-field${field.type === 'textarea' ? ' wide' : ''}`} key={field.key}>
+      <label htmlFor={`finance-${field.key}`}>{optionalPayment && field.key === 'lumpPeriod' ? 'Payment month' : field.label}</label>
+      {field.currency || (tool.id === 'currency-calculator' && field.key === 'amount') ? <MoneyInput id={'finance-'+field.key} currency={field.currency || values.from} min={field.min} max={field.max} value={values[field.key]} onChange={event=>update(field,event.target.value)} aria-describedby={field.hint ? "hint-"+field.key : undefined}/> : field.type === 'select' ? <select id={`finance-${field.key}`} value={values[field.key]} onChange={event => update(field, event.target.value)}>{field.options.map(([label, value]) => <option key={`${label}-${value}`} value={value}>{label}</option>)}</select> : field.type === 'textarea' ? <textarea id={`finance-${field.key}`} value={values[field.key]} rows={5} aria-describedby={field.hint ? `hint-${field.key}` : undefined} onChange={event => update(field, event.target.value)} /> : <input id={`finance-${field.key}`} type={field.type} value={values[field.key]} min={field.min} max={field.max} step={field.integer ? 1 : 'any'} onInput={field.type === 'date' ? event => update(field, event.currentTarget.value) : undefined} onChange={event => update(field, event.target.value)} />}
+      {field.hint && <small id={`hint-${field.key}`}>{field.hint}</small>}
+    </div>;
+  }
   return <>
     <div className="calculator-workspace">
       <form aria-label={activeMode.name} className="finance-form" onSubmit={calculate} noValidate>
         <h2>Your inputs</h2>
-        {activeMode.fields.filter(field => !field.showWhen || field.showWhen(values)).map(field => <div className={`finance-field${field.type === 'textarea' ? ' wide' : ''}`} key={field.key}>
-          <label htmlFor={`finance-${field.key}`}>{field.label}</label>
-          {field.currency || (tool.id === 'currency-calculator' && field.key === 'amount') ? <MoneyInput id={'finance-'+field.key} currency={field.currency || values.from} min={field.min} max={field.max} value={values[field.key]} onChange={event=>update(field,event.target.value)} aria-describedby={field.hint ? "hint-"+field.key : undefined}/> : field.type === 'select' ? <select id={`finance-${field.key}`} value={values[field.key]} onChange={event => update(field, event.target.value)}>{field.options.map(([label, value]) => <option key={`${label}-${value}`} value={value}>{label}</option>)}</select> : field.type === 'textarea' ? <textarea id={`finance-${field.key}`} value={values[field.key]} rows={5} aria-describedby={field.hint ? `hint-${field.key}` : undefined} onChange={event => update(field, event.target.value)} /> : <input id={`finance-${field.key}`} type={field.type} value={values[field.key]} min={field.min} max={field.max} step={field.integer ? 1 : 'any'} onInput={field.type === 'date' ? event => update(field, event.currentTarget.value) : undefined} onChange={event => update(field, event.target.value)} />}
-          {field.hint && <small id={`hint-${field.key}`}>{field.hint}</small>}
-        </div>)}
+        {fields.filter(field => !paymentFields.includes(field)).map(renderField)}
+        {optionalPayment && <>
+          <label className="payment-toggle wide">
+            <input type="checkbox" id="include-payment" checked={includePayment}
+              onChange={event => {
+                setIncludePayment(event.target.checked);
+                if (values.lump || error) setDirty(true);
+                setError('');
+              }} />
+            Add a one-time extra payment
+          </label>
+          {includePayment && paymentFields.map(renderField)}
+        </>}
         {tool.id === 'currency-calculator' && <div className="wide"><button type="button" className="chip" disabled={fetching} onClick={loadRate}>{fetching ? 'Loading…' : 'Load reference exchange rate'}</button><p className="input-hint" role="status">{rateStatus || 'The initial 1:1 rate is an example. Enter a rate for the selected pair or fetch a dated reference rate. If a pair is unavailable, enter a rate from your provider.'}</p></div>}
         {error && <p className="form-error wide" id="calculation-error" tabIndex={-1} role="alert">{error}</p>}
-        <div className="form-actions wide"><button className="calculate-button" type="submit">Calculate <span aria-hidden="true">→</span></button><button className="reset-button" type="button" onClick={() => { versionRef.current++; requestRef.current?.abort(); setFetching(false); const initial = defaults(activeMode); setValues(initial); setOutput(activeMode.calculate(initial)); setError(''); setDirty(false); setRateStatus(''); }}>Reset</button></div>
+        <div className="form-actions wide"><button className="calculate-button" type="submit">Calculate <span aria-hidden="true">→</span></button><button className="reset-button" type="button" onClick={() => { versionRef.current++; requestRef.current?.abort(); setFetching(false); const initial = defaults(activeMode); setAnimate(false); setIncludePayment(false); setValues(initial); setOutput(activeMode.calculate(initial)); setError(''); setDirty(false); setRateStatus(''); }}>Reset</button></div>
       </form>
       <section className="finance-result" aria-label="Calculation results" ref={outputRef} tabIndex={-1}>
         <div className="result-heading">Your results <span>{dirty ? 'Inputs changed' : 'Calculated'}</span></div>
@@ -110,8 +136,8 @@ function CalculatorForm({ tool, activeMode }) {
           <span>Click <strong>Calculate</strong> to update these results.</span>
         </p>}
         {output ? <>
-          <div className="result-main"><p>{output.label}</p><strong>{output.value}</strong></div>
-          <dl className="result-details">{output.rows.map(([label, value], i) => <div key={`${label}-${i}`}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <div className="result-main"><p>{output.label}</p><strong><ResultValue value={output.value} animate={animate} /></strong></div>
+          <dl className="result-details">{output.rows.map(([label, value], i) => <div key={`${label}-${i}`}><dt>{label}</dt><dd><ResultValue value={value} animate={animate} /></dd></div>)}</dl>
           {output.chart && <Breakdown values={output.chart} />}
           {output.notes?.map(note => <p key={note} className="result-note">{note}</p>)}
         </> : <p>Check the inputs and calculate again.</p>}
