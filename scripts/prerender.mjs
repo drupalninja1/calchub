@@ -1,3 +1,4 @@
+import { syncInventory } from './inventory.mjs';
 import { createServer } from 'vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import { routes } from '../src/routes.js';
@@ -20,5 +21,6 @@ try {
     // The preview sitemap is a local release rehearsal and is never advertised to crawlers.
     await writeFile('dist'+path,content);
   }
+  await syncInventory();
   console.log(`Rendered ${routes.length} routes plus homepage alias and 404. ${preview?'Demo noindex. Sitemap preview only.':'Public indexing enabled.'}`);
 } finally { await server.close(); }

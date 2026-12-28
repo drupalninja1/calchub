@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { defaults, validate } from './schema.js';
 import { ToolLink } from '../ToolLink.jsx';
 import { categoryUrl } from '../routes.js';
-import { guideFor } from '../guides.js';
+import { guideFor, guideKey } from '../guides.js';
 import { money, number } from './math.js';
 import './finance.css';
 import CalculatorLearning from '../CalculatorLearning.jsx';
@@ -29,7 +29,7 @@ function Schedule({ output }) {
   function download() {
     const csv = [output.columns.map(key => key === 'period' ? period : columnNames[key]).join(','), ...rows.map(row => output.columns.map(key => typeof row[key] === 'number' ? (key === 'period' ? row[key] : row[key].toFixed(2)) : '').join(','))].join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'calculatorlink-schedule.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const link = document.createElement('a'); link.href = url; link.download = 'calculatorlinks-schedule.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <section className="financial-section">
     <div className="section-title"><h2>Detailed schedule</h2><div className="schedule-actions">
@@ -97,7 +97,7 @@ function CalculatorForm({ tool, activeMode }) {
           {field.currency || (tool.id === 'currency-calculator' && field.key === 'amount') ? <MoneyInput id={'finance-'+field.key} currency={field.currency || values.from} min={field.min} max={field.max} value={values[field.key]} onChange={event=>update(field,event.target.value)} aria-describedby={field.hint ? "hint-"+field.key : undefined}/> : field.type === 'select' ? <select id={`finance-${field.key}`} value={values[field.key]} onChange={event => update(field, event.target.value)}>{field.options.map(([label, value]) => <option key={`${label}-${value}`} value={value}>{label}</option>)}</select> : field.type === 'textarea' ? <textarea id={`finance-${field.key}`} value={values[field.key]} rows={5} aria-describedby={field.hint ? `hint-${field.key}` : undefined} onChange={event => update(field, event.target.value)} /> : <input id={`finance-${field.key}`} type={field.type} value={values[field.key]} min={field.min} max={field.max} step={field.integer ? 1 : 'any'} onInput={field.type === 'date' ? event => update(field, event.currentTarget.value) : undefined} onChange={event => update(field, event.target.value)} />}
           {field.hint && <small id={`hint-${field.key}`}>{field.hint}</small>}
         </div>)}
-        {tool.id === 'currency-calculator' && <div className="wide"><button type="button" className="chip" disabled={fetching} onClick={loadRate}>{fetching ? 'Loading…' : 'Load reference exchange rate'}</button><p className="input-hint" role="status">{rateStatus || 'Enter a rate manually or fetch a dated reference rate. If a pair is unavailable, enter a rate from your provider.'}</p></div>}
+        {tool.id === 'currency-calculator' && <div className="wide"><button type="button" className="chip" disabled={fetching} onClick={loadRate}>{fetching ? 'Loading…' : 'Load reference exchange rate'}</button><p className="input-hint" role="status">{rateStatus || 'The initial 1:1 rate is an example. Enter a rate for the selected pair or fetch a dated reference rate. If a pair is unavailable, enter a rate from your provider.'}</p></div>}
         {error && <p className="form-error wide" id="calculation-error" tabIndex={-1} role="alert">{error}</p>}
         <div className="form-actions wide"><button className="calculate-button" type="submit">Calculate <span aria-hidden="true">→</span></button><button className="reset-button" type="button" onClick={() => { versionRef.current++; requestRef.current?.abort(); setFetching(false); const initial = defaults(activeMode); setValues(initial); setOutput(activeMode.calculate(initial)); setError(''); setDirty(false); setRateStatus(''); }}>Reset</button></div>
       </form>
@@ -133,16 +133,38 @@ function CalculatorForm({ tool, activeMode }) {
   </>;
 }
 
+// Prefer the same decision or measurement over catalog order.
+const relatedTopics = [
+  'age dd dow sleep',
+  'salary take-home-pay tax marriage estate-tax',
+  'sales-tax vat currency tax-tip discount percent-off',
+  'budget debt-ratio rent salary take-home-pay',
+  'margin commission depreciation discount percent-off',
+  'auto-loan auto-lease lease boat-loan cash-back-or-low-interest',
+  'credit-card credit-card-payoff debt-payoff debt-consolidation repayment',
+  'loan personal-loan student-loan business-loan apr interest-rate payment amortization',
+  'rental-property rent-vs-buy house-affordability rent down-payment mortgage refinance',
+  'heloc home-equity-loan refinance mortgage-payoff',
+  'mortgage-amortization mortgage-payoff mortgage mortgage-uk canadian-mortgage fha-loan va-mortgage amortization',
+  'irr roi payback-period investment average-return mutual-fund',
+  'savings interest compound-interest simple-interest cd inflation',
+  'present-value future-value annuity finance bond',
+  'gfr body-surface-area bmi healthy-weight',
+  'bac body-fat lean-body-mass body-surface-area'
+].map(group=>group.split(' '));
+
 export default function FinancialCalculator({ tool, navigate, onBack, catalog }) {
   const [active, setActive] = useState(tool.modes[0]?.id);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus({preventScroll:true}); }, [tool]);
-  const related = catalog.filter(item => (tool.detailed ? item.cat === tool.cat : item.group === tool.group) && item.id !== tool.id && !item.directory);
+  const topic = relatedTopics.find(ids=>ids.includes(guideKey(tool)));
+  const related = catalog.filter(item=>item.id!==tool.id && !item.directory &&
+    (topic ? topic.includes(guideKey(item)) : item.group===tool.group));
   const activeMode = tool.modes.find(item => item.id === active) || tool.modes[0];
   return <div className="financial-page">
     <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={sitePath(categoryUrl(tool.cat))} onClick={e=>{e.preventDefault(); onBack();}}>{tool.detailed ? 'Everyday calculators' : tool.health ? 'Fitness & health calculators' : 'Financial calculators'}</a><span aria-hidden="true">/</span><span>{tool.name}</span></nav>
     <div className="detail-heading"><span className="eyebrow">{tool.group}</span><h1 ref={heading} tabIndex={-1}>{tool.name}</h1><p>{tool.intro}</p></div>
-    {tool.directory ? <section className="financial-section"><h2>Find your property calculator</h2><p>{guideFor(tool).step}</p><div className="faq-item"><h3>{guideFor(tool).question}</h3><p>{guideFor(tool).answer}</p></div><div className="directory-grid">{related.map(item => <ToolLink tool={item} navigate={navigate} key={item.id}><span>{item.ic}</span><strong>{item.name}</strong><small>{item.desc}</small></ToolLink>)}</div></section> : <div className="detail-layout">
+    {tool.directory ? <section className="financial-section"><h2>Find your property calculator</h2><p>{guideFor(tool).step}</p><div className="faq-item"><h3>{guideFor(tool).question}</h3><p>{guideFor(tool).answer}</p></div><div className="directory-grid">{related.map(item => <ToolLink tool={item} navigate={navigate} key={item.id}><span>{item.ic}</span><strong>{item.name}</strong><small>{item.intro}</small></ToolLink>)}</div></section> : <div className="detail-layout">
       <div className="detail-primary">
         {tool.modes.length > 1 && <div className="mode-tabs" role="tablist" aria-label="Calculation mode">{tool.modes.map(item => <button key={item.id} id={`tab-${item.id}`} role="tab" aria-selected={item.id === active} aria-controls="mode-panel" tabIndex={item.id===active ? 0 : -1}
           onKeyDown={event=>{

@@ -63,6 +63,8 @@ export default function Calculator({ tool, onBack, navigate }) {
     </div>
     {['pw', 'rnd'].includes(tool.id) && <button className="chip" onClick={() => setRevision(value => value + 1)}>Generate again</button>}
     <div className="res" aria-live="polite" aria-atomic="true" dangerouslySetInnerHTML={{ __html: result }} />
+    {tool.id === 'tax' && <p className="estimate-note">Tax and tip both use the original bill. Check the taxable amount and any service charges on your receipt.</p>}
+    {['sleep','wc','dew'].includes(tool.id) && <p className="estimate-note">This is a planning estimate. It cannot assess personal health or determine safe exposure.</p>}
   </section>
   <Guide tool={tool} comparison={{question,answer}} steps={[guide.step, 'Check '+tool.fields.map(f=>f[1]).join(', ')+'.',
     ['pw','rnd'].includes(tool.id) ? 'Choose Generate again for another result.' : 'Read the updated result below the inputs as you edit.']} features={tool.desc}/>

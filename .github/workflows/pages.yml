@@ -1,4 +1,4 @@
-name: Build and deploy CalculatorLink
+name: Build and deploy CalculatorLinks
 
 on:
   push:
@@ -25,13 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Verify public configuration before indexing
-        run: |
-          if node -e "process.exit(require('./src/site-config.json').demo ? 1 : 0)"; then
-            npm run check:launch
-          fi
-      - run: npm run build
-      - run: npm run check:build
+      - run: npm run build:release
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist

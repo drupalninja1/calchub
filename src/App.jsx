@@ -29,7 +29,7 @@ const topicPaths = {
   Everyday:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 15l3 3 5-5'
 };
 
-const searchTerms = new Map(cards.map(t=>[t.id,[t.name,t.label,t.desc,t.group].join(' ').toLowerCase()]));
+const searchTerms = new Map(cards.map(t=>[t.id,[t.name,t.label,t.intro,t.group].join(' ').toLowerCase()]));
 function Directory({category,query,navigate}) {
   const term=query.trim().toLowerCase();
   const [,label,intro] = categories[category];
@@ -48,7 +48,7 @@ function Directory({category,query,navigate}) {
     </ul>;
     return <div className="grid">{items.map(tool =>
       <ToolLink key={tool.id} tool={tool} navigate={navigate} className={tool.family==='legacy'?'tile simple-tile':'tile tile-link'}>
-        <span className="em" aria-hidden="true">{tool.ic}</span><b>{tool.name}</b><small>{tool.desc}</small>
+        <span className="em" aria-hidden="true">{tool.ic}</span><b>{tool.name}</b><small>{tool.intro}</small>
       </ToolLink>)}
     </div>;
   }

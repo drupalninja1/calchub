@@ -1,0 +1,14 @@
+{
+  "name": "CalculatorLinks",
+  "owner": "<owner>",
+  "email": "<email>",
+  "origin": "",
+  "demo": true,
+  "publicDetailsConfirmed": false,
+  "policyDate": "<policyDate>",
+  "hostingProvider": "<hostingProvider>",
+  "hostingPrivacyUrl": "<hostingPrivacyUrl>",
+  "logRetention": "<logRetention>",
+  "contactRetention": "<contactRetention>",
+  "policiesReviewed": false
+}

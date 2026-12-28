@@ -10,7 +10,7 @@ const icons = { 'Mortgages & property': '🏠', 'Loans & debt': '💳', 'Investi
 export const financialTools = catalog.map(entry => {
   const definition = definitions[entry.id];
   if (!definition) throw new Error(`Missing financial calculator: ${entry.id}`);
-  return { ...entry, ...definition, cat: 'Finance', ic: icons[definition.group], finance: true, desc: definition.description || definition.modes[0].explanation.split('. ')[0] + '.' };
+  return { ...entry, ...definition, cat: 'Finance', ic: icons[definition.group], finance: true };
 });
 export const financialGroups = [...new Set(financialTools.map(tool => tool.group))];
 export const legacyAliases = { loan: 'mortgage-calculator', comp: 'compound-interest-calculator', si: 'simple-interest-calculator', disc: 'discount-calculator', vat: 'vat-calculator', roi: 'roi-calculator', mar: 'margin-calculator', sal: 'salary-calculator', inf: 'inflation-calculator', fv: 'future-value-calculator', cc: 'credit-card-calculator', dti: 'debt-ratio-calculator' };

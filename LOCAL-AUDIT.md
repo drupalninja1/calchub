@@ -1,12 +1,15 @@
-# CalculatorLink local release audit
+# CalculatorLinks local release audit
+
+<!-- inventory -->
+**146 canonical routes** including 133 calculators (Finance 75, Health 28, Math 15, Everyday 15), 1 real estate directory, 5 main directories including home, 6 information pages and 1 HTML sitemap. The homepage alias and 404 are separate.
+<!-- end inventory -->
 
 The production bundle was tested on a local static server. Nothing was deployed. The current preview remains noindex. See [the complete route list with titles and descriptions](SEO-ROUTES.md) and [launch instructions](DEPLOYMENT.md).
 
-## Coverage and evidence
+## Previous local audit and evidence
 
 - npm test passed 264 tests. New regression tests exercise payment precision, loan costs and payoff, rent, affordability, refinance, BMI, energy estimates, grades, statistics, dates, conversions and empty fields.
-- npm run build generated 146 canonical pages plus the directory alias and 404. There are 133 calculators, one real estate directory, five primary directory pages including home, six information pages and one sitemap page.
-- npm run check:build verified all 146 HTML responses and 5,137 internal link occurrences, route reachability, unique titles, H1s and descriptions, canonicals, robots, sitemap, social metadata, schema references and image attributes. JSON parsing and local assertions do not establish rich result eligibility.
+- npm run check:build verified HTML responses and internal links, route reachability, unique titles, H1s and descriptions, canonicals, robots, sitemap, social metadata, schema references and image attributes. JSON parsing and local assertions do not establish rich result eligibility.
 - npm run check:browser ran isolated headless Chrome. The mobile pass exercised direct routes and calculator reloads, 177 detailed modes and instant results. The 768 and 1440 px checks measured document overflow and verified navigation on each page. No browser errors were reported. This does not substitute for visual review on physical devices or assistive technology testing.
 - A one-off probe exercised 3,512 numerical input variations across modes. No returned headline or row contained NaN, Infinity or undefined. Rejected inputs were skipped by that probe. Independent reference answers have not been verified for every combination.
 - The entry script is about 91 KB gzip. The calculator engines remain lazy-loaded. The update caches number formatters and search strings, avoids serializing all field values into schedule keys, and hides outdated schedules when editing. Worked comparisons run on sample data and add computation. No measured speed improvement or real-user LCP, INP or CLS score is claimed.
@@ -17,11 +20,11 @@ The production bundle was tested on a local static server. Nothing was deployed.
 - Numeric and calendar validation covers blank fields, invalid choices, overflow, impossible dates and out-of-range numbers. Short tools now reject invalid grade tokens, zero denominators, invalid sample counts and nonphysical dimensions. Lists no longer turn outer separators into zeros or silently discard malformed observations. Updated conversion precision, negative odd roots, GCF signs and undefined percentage ratios.
 - Added 30 calculation methods and original second FAQs to instant tools. Detailed examples now expose sample breakdowns and compare one changed input when a valid, different result exists. The US mortgage, rent, affordability, refinance, 2026 federal income tax, BMI and energy examples include specific arithmetic. Current law, rates and clinical suitability still require review. US dollar sample costs are illustrations.
 - Calculator modes now support arrow keys, Home and End. Added error focus, table captions, larger controls, long-label wrapping, financial and health limits, privacy contact and corrections guidance. Existing layout, branding, themes, navigation and tool routes remain intact. No ads or analytics were added.
-- WebPage, AboutPage and ContactPage data connect to the site and applicable calculator. No rating or FAQ markup was added. The configured origin takes precedence over preview addresses. A local simulation with https://calculatorlink.net and temporary configuration verified the public URLs and sitemap without publishing. Real policy and privacy details were not simulated as launch approval.
+- WebPage, AboutPage and ContactPage data connect to the site and applicable calculator. No rating or FAQ markup was added. The configured origin takes precedence over preview addresses. A local simulation with temporary configuration verified the public URLs and sitemap without publishing. Real policy and privacy details were not simulated as launch approval.
 
 ## Launch blockers and untested items
 
-1. Verify domain ownership, DNS, HTTPS and the info@calculatorlink.net mailbox. Choose the canonical host and redirect alternatives. Confirm the operator name.
+1. Verify domain ownership, DNS, HTTPS and the info@calculatorlinks.com mailbox. Choose the canonical host and redirect alternatives. Confirm the operator name.
 2. Complete src/site-config.json with the real origin, host, privacy URL, hosting log retention and mailbox retention. Review all policy pages against actual operations before setting policiesReviewed true and demo false. The existing preview intentionally fails npm run check:launch until these steps are complete.
 3. Run npm test, npm run build:release and npm run check:browser. Upload only dist via your own deployment. Check live HTTPS redirects, the 404 status, robots.txt and sitemap.xml. Submit the sitemap in Search Console after verifying ownership.
 4. Live DNS, production crawl and indexing, external links and live currency requests, Lighthouse, screen readers, cross-browser testing, professional financial, medical and legal review, and Google AdSense review remain unverified. Review consent and disclosure needs before enabling any ads. Approval is not guaranteed.

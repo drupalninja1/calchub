@@ -17,13 +17,13 @@ const shortNames = {
 export const aliases = { ...legacyAliases, ...healthAliases, age: 'age-calculator' };
 const legacy = original.filter(t => t.id !== 'age' && (['Math','Everyday'].includes(t.cat) || ['sleep','tax'].includes(t.id)));
 export const cards = [...financialTools, ...healthTools, ...everydayTools, ...legacy].map(tool => {
-  const { id, name, ic, desc, group } = tool;
+  const { id, name, ic, group } = tool;
   const cat = id === 'sleep' ? 'Everyday' : tool.cat;
   const family = tool.finance ? 'finance' : tool.health ? 'health' : tool.detailed ? 'age' : 'legacy';
   const slug = family === 'legacy' ? shortNames[id] : id;
   if (!slug) throw Error('Missing URL for ' + id);
   const suffix = family === 'legacy' && !/generator|converter|encoder/.test(slug) ? '-calculator' : '';
   const label = id === 'rnd' ? 'Random Number Generator' : id === 'b64' ? 'Base64 & URL Encoder' : suffix && !name.endsWith('Calculator') ? name + ' Calculator' : name;
-  return { id, name, label, ic, desc, cat, group, family, directory: !!tool.directory,
+  return { id, name, label, ic, cat, group, family, directory: !!tool.directory,
     path: '/' + slug + suffix + '.html', intro: guideFor(tool).intro };
 });

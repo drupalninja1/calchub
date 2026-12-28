@@ -12,7 +12,7 @@ const topics = {
 };
 export default function InfoPage({ id }) {
  const page = pages[id];
- return <article className="info-page"><span className="eyebrow">CalculatorLink information</span><h1>{page.title}</h1><p className="info-intro">{page.intro}</p>
+ return <article className="info-page"><span className="eyebrow">CalculatorLinks information</span><h1>{page.title}</h1><p className="info-intro">{page.intro}</p>
  {id === 'about' && <section>
    <h2>Explore our calculators</h2>
    <ul className="about-topics">{Object.entries(topics).map(([key,description]) =>
@@ -21,11 +21,11 @@ export default function InfoPage({ id }) {
  </section>}
  {page.sections.map(([heading, text]) => <section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}
  {id === 'about' && <section>
-   <h2>Help us improve CalculatorLink</h2>
+   <h2>Help us improve CalculatorLinks</h2>
    <p>If an answer looks wrong, <a href={sitePath('/contact.html')}>report a calculation issue</a> with the page link and sample numbers. Leave out personal financial or medical information. Our <a href={sitePath('/editorial-policy.html')}>editorial policy</a> explains how we handle corrections.</p>
  </section>}
  {id === 'contact' && <section><h2>Email</h2><a href={`mailto:${config.email}`}>{config.email}</a></section>}
- {id === 'privacy' && <p>For privacy questions, <a href={sitePath('/contact.html')}>contact CalculatorLink</a>.</p>}
+ {id === 'privacy' && <p>For privacy questions, <a href={sitePath('/contact.html')}>contact CalculatorLinks</a>.</p>}
  <nav className="info-links" aria-label="Website information">{Object.entries(pages).filter(([key]) => key !== id).map(([key, item]) => <a key={key} href={sitePath(`/${key}.html`)}>{item.title}</a>)}</nav>
  </article>;
 }

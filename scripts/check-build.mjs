@@ -1,3 +1,10 @@
+import { financialTools } from '../src/finance/index.js';
+import { healthTools } from '../src/health/index.js';
+import { everydayTools } from '../src/everyday/age.js';
+import { guideFor } from '../src/guides.js';
+import { checks, examples, methods } from '../src/legacy-examples.js';
+import { exampleFor } from '../src/learning.js';
+import { syncInventory } from './inventory.mjs';
 import { preview as start } from 'vite';
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -6,12 +13,22 @@ import { routes, cards, byPath, resolveRoute, categoryUrl } from '../src/routes.
 import { origin, preview, imagePath } from '../src/seo.js';
 import { config } from '../src/site-pages.js';
 
+const engines = new Map([...financialTools,...healthTools,...everydayTools].map(tool=>[tool.id,tool]));
 const htmlText = text => text.replace(/<!--.*?-->|<[^>]+>/gs,'').replaceAll('&quot;','"')
   .replaceAll('&#x27;',"'").replaceAll('&gt;','>').replaceAll('&lt;','<').replaceAll('&amp;','&').trim();
 function one(html,pattern,path) {
   const matches = [...html.matchAll(pattern)];
   assert.equal(matches.length,1,path+' expected one '+pattern);
   return htmlText(matches[0][1]);
+}
+if(process.argv.includes('--release')){
+  assert.equal(preview,false,'Release cannot be a preview');
+  assert.match(new URL(config.origin).hostname,/\.[a-z][a-z0-9-]+$/i,'Release requires a custom DNS hostname');
+}
+if(!preview){
+  assert.equal(config.demo,false);
+  assert.equal(origin,new URL(config.origin).origin);
+  assert.equal(prefix,'');
 }
 const server = await start({base:prefix+'/',configFile:false,appType:'mpa',preview:{host:'127.0.0.1',port:0}});
 const base = 'http://127.0.0.1:'+server.httpServer.address().port+prefix;
@@ -20,6 +37,8 @@ async function get(path) {
   assert.equal(response.status,200,path);
   return response.text();
 }
+await syncInventory(true);
+assert.equal(new Set(cards.map(c=>c.intro.trim().toLowerCase())).size,cards.length,'Repeated card intro');
 const rows = [], links = new Map(), bodies = new Set();
 const titles = new Set(), descriptions = new Set(), headings = new Set();
 const files = new Set(await readdir('dist/assets'));
@@ -42,6 +61,11 @@ try {
   for (const file of htmlFiles) {
     const html = await readFile('dist/'+file,'utf8');
     assert.ok(!html.includes('/src/main.jsx'),file);
+    if(!preview && file!=='404.html'){
+      assert.doesNotMatch(html,/\bnoindex\b|https?:\/\/[^/" ]*\.github\.io(?:\/|")/i,file);
+      assert.equal((html.match(/<meta [^>]*name=["']robots["']/gi)||[]).length,1,file);
+      assert.equal((html.match(/<link [^>]*rel=["']canonical["']/gi)||[]).length,1,file);
+    }
     for (const [,url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
       assert.ok(url.startsWith(prefix+'/'),file+' '+url);
     }
@@ -53,6 +77,15 @@ try {
   assert.equal(image.readUInt32BE(20),630);
   const sitemap = await get('/sitemap.xml');
   const robots = await get('/robots.txt');
+  if(!preview){
+    const configured=new URL(config.origin).origin;
+    assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/gs)].map(m=>m[1]),routes.map(r=>configured+r.path));
+    assert.equal(robots.trim(),'User-agent: *\nAllow: /\nSitemap: '+configured+'/sitemap.xml');
+    const privacy=htmlText(await get('/privacy.html'));
+    for(const key of ['hostingProvider','hostingPrivacyUrl','logRetention','contactRetention','policyDate'])
+      assert.ok(privacy.includes(config[key]),'Missing policy disclosure '+key);
+    assert.ok(htmlText(await get('/about.html')).includes(config.owner));
+  }
   assert.match(robots,/User-agent: \*\s+Allow: \//);
   assert.doesNotMatch(robots,/Disallow:/i);
   if (!preview) assert.ok(robots.includes('Sitemap: '+origin+'/sitemap.xml'));
@@ -62,7 +95,7 @@ try {
     const {path,label,intro} = route;
     const html = await get(path);
     assert.doesNotMatch(html,/calculator\.net|View the reference calculator|Reference &amp; assumptions/i,path);
-    if (route.id && !route.directory && route.family !== 'legacy') {
+    if (route.id && !route.directory) {
       assert.match(html,/<p class="formula">[^<]+/,path);
       assert.ok(html.includes('How this calculator works'),path);
     }
@@ -110,6 +143,25 @@ try {
     assert.equal(!!graph.WebApplication,!!route.id && !route.directory);
     const main = html.split('<main ')[1].split('</main>')[0];
     const body = htmlText(main);
+    if ((route.cat && !route.id && route.cat!=='All') || route.directory) {
+      const expected=cards.filter(c=>route.directory ? c.group===route.group && !c.directory : c.cat===route.cat);
+      const seenCards=new Set();
+      for(const [,href,contents] of main.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)){
+        const match=contents.match(/<small>(.*?)<\/small>/s);
+        if(!match) continue;
+        const card=byPath.get(routePath(href));
+        assert.ok(expected.includes(card),path+' unexpected card '+href);
+        assert.equal(htmlText(match[1]),card.intro,href);
+        assert.ok(htmlText(contents).includes(card.name),href);
+        assert.ok(!seenCards.has(href),'Duplicate card '+href);
+        seenCards.add(href);
+      }
+      assert.equal(seenCards.size,expected.length,path+' card count');
+    }
+    assert.equal((head.match(/application\/ld\+json/g)||[]).length,1,path);
+    assert.equal(page['@id'],canonical+'#page');
+    assert.equal(page.name,label);
+    assert.equal(graph.Organization.url,origin+'/');
     if (route.sitemap) {
       for (const entry of routes) {
         if (!entry.sitemap) assert.ok(main.includes('href="'+sitePath(entry.path)+'"'), 'Missing sitemap link '+entry.path);
@@ -126,6 +178,33 @@ try {
       assert.equal(trail[1].name,label);
       assert.ok(body.includes(description),path);
       if (!route.directory) {
+        if(['Finance','Health'].includes(route.cat)) assert.ok(main.includes('class="estimate-note"'),path);
+        const guide=guideFor(route);
+        const engine=engines.get(route.id);
+        assert.equal(!!engine,route.family!=='legacy',path);
+        const mode=engine?.modes[0];
+        const sample=mode && exampleFor(mode,engine);
+        assert.ok(body.includes(guide.step),path+' instructions');
+        assert.equal(one(main,/<p class="formula">(.*?)<\/p>/gs,path),mode ? mode.formula : methods[route.id],path);
+        if(sample){
+          assert.equal(one(main,/<p class="sample-answer">(.*?)<\/p>/gs,path),
+            sample.output.label+': '+sample.output.value,path+' calculated sample');
+        } else {
+          assert.equal(one(main,/<h3>Example<\/h3><p>(.*?)<\/p>/gs,path),examples[route.id],path);
+        }
+        const faqs=[...main.matchAll(/<div class="faq-item"><h4>(.*?)<\/h4><p>(.*?)<\/p>/gs)]
+          .map(m=>[htmlText(m[1]),htmlText(m[2])]);
+        assert.deepEqual(faqs[0],[guide.question,guide.answer],path);
+        if(!sample) assert.deepEqual(faqs[1],checks[route.id],path);
+        else if(sample.comparison) assert.deepEqual(faqs[1],[sample.comparison.question,sample.comparison.answer],path);
+        const related=[...main.matchAll(/<(?:nav|aside) class="[^"]*\brelated-calculators\b[^"]*"[^>]*>([\s\S]+?)<\/(?:nav|aside)>/g)];
+        assert.equal(related.length,1,path+' related section');
+        const section=related[0][1];
+        assert.ok(htmlText(section).length>20,path+' missing related content');
+        const destinations=[...section.matchAll(/href="([^"]+)"/g)].map(m=>routePath(m[1]));
+        assert.ok(destinations.length>=2 && new Set(destinations).size===destinations.length,path);
+        for(const dest of destinations) assert.ok(dest!==path && byPath.get(dest)?.id,path+' related '+dest);
+        assert.ok(main.includes('class="sample-answer"') || /<h3>Example<\/h3><p>[^<]+/.test(main),path);
         assert.equal(graph.WebApplication.url,canonical);
         assert.equal(graph.WebApplication.description,description);
         assert.equal(graph.WebApplication.name,label);
@@ -168,10 +247,16 @@ try {
   assert.equal(resolveRoute(new URL('/?category=Math',origin)).path,'/math-calculators.html');
   assert.ok((await get('/calculators.html')).includes('rel="canonical" href="'+origin+'/"'));
   assert.match(await get('/404.html'),/content="noindex"/);
+  const alias=await get('/calculators.html');
+  const home=await get('/');
+  assert.equal(alias.split('</head>')[0],home.split('</head>')[0],'homepage alias metadata');
+  const missing=await get('/404.html');
+  assert.doesNotMatch(missing,/rel="canonical"|property="og:url"|application\/ld\+json/);
+  assert.match(missing,/<title>Page not found \| CalculatorLinks<\/title>/);
   assert.equal((await fetch(base+'/does-not-exist.html')).status,404);
   assert.match(await get('/bmi-calculator.html'),/22\.9 kg/);
   assert.ok((await get('/contact.html')).includes('mailto:'+config.email));
-  const report = ['# CalculatorLink route inventory','','Generated from the initial HTML of '+rows.length+' canonical routes. The homepage alias and 404 are excluded.','','| Route | SEO title | Meta description |','|---|---|---|',...rows.map(row=>'| '+row.map(s=>s.replaceAll('|','\\|')).join(' | ')+' |')];
+  const report = ['# CalculatorLinks route inventory','','Generated from the initial HTML of '+rows.length+' canonical routes. The homepage alias and 404 are excluded.','','| Route | SEO title | Meta description |','|---|---|---|',...rows.map(row=>'| '+row.map(s=>s.replaceAll('|','\\|')).join(' | ')+' |')];
   await writeFile('SEO-ROUTES.md',report.join('\n')+'\n');
   console.log('Verified '+rows.length+' HTTP pages, '+cards.length+' catalog entries, '+[...links.values()].flat().length+' internal links, metadata, schema fields, sitemap and robots. '+(preview?'Demo noindex.':'Public indexable.'));
 } finally { await server.close(); }

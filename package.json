@@ -1,5 +1,5 @@
 {
-  "name": "calculatorlink",
+  "name": "calculatorlinks",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,8 +8,9 @@
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test",
+    "check:production": "node scripts/check-production.mjs",
     "check:launch": "node scripts/check-launch.mjs",
-    "build:release": "npm run check:launch && npm run build && npm run check:build",
+    "build:release": "npm run check:launch && npm run build && npm run check:build -- --release",
     "check:build": "node scripts/check-build.mjs",
     "check:browser": "node scripts/check-browser.mjs"
   },

@@ -1,8 +1,12 @@
-# CalculatorLink
+# CalculatorLinks
 
-A React + Vite calculator app with 75 financial entries from the Calculator.net financial sitemap: 74 working calculator pages and one real-estate directory. Includes 120 calculation modes and the original health, math, and everyday calculators.
+<!-- inventory -->
+**146 canonical routes** including 133 calculators (Finance 75, Health 28, Math 15, Everyday 15), 1 real estate directory, 5 main directories including home, 6 information pages and 1 HTML sitemap. The homepage alias and 404 are separate.
+<!-- end inventory -->
 
-Financial pages have individual URLs, controlled inputs, Calculate/Reset actions, result breakdowns, formulas, related calculators, and detailed schedules with yearly grouping and CSV export where applicable. The layout adapts to mobile screens and system dark mode.
+A React and Vite directory of financial, health, math and everyday tools.
+
+Financial pages have individual URLs, controlled inputs, Calculate/Reset actions, result breakdowns, formulas, related calculators, and detailed schedules with yearly grouping and CSV export where applicable. The layout adapts to mobile screens and the theme toggle.
 
 ## Run locally
 
@@ -28,19 +32,23 @@ Deploy the generated `dist` contents to a static host after completing `DEPLOYME
 
 ```sh
 npm test
+npm run build
+npm run check:build
+npm run check:browser
+npm run check:production
 ```
 
-Tests cover every financial mode's default result, all 75 catalog entries, reference payment examples, zero-interest loans, principal reconciliation, extra payments, compound growth, IRR/NPV, 2026 IRS brackets, RMD factors, discounts, and input validation.
+Tests cover every financial mode's default result, the financial catalog, reference payment examples, zero-interest loans, principal reconciliation, extra payments, compound growth, IRR/NPV, 2026 IRS brackets, RMD factors, discounts, and input validation.
 
 ## Structure
 
 - `src/App.jsx`: Directory, search, categories, browser navigation and legacy hash aliases.
-- `src/finance/catalog.json`: All 75 financial reference names and source URLs.
+- `src/finance/catalog.json`: Financial tool identifiers and names.
 - `src/finance/math.js`: Pure amortization, growth, root-solving, and cash-flow calculations.
 - `src/finance/loans.js`, `investments.js`, `retirement.js`, `everyday.js`, `property.js`: Calculator-specific fields, modes, methods and assumptions.
 - `src/finance/FinancialCalculator.jsx`: Shared React detail-page renderer, input validation, schedules and CSV downloads.
 - `src/calculators.js`: Original nonfinancial calculator formulas. Legacy result HTML is sanitized with DOMPurify; new financial results are rendered as React text.
-- `src/styles.css`: Original responsive styling and system dark mode.
+- `src/styles.css`: Original responsive styling and the theme toggle.
 - `src/main.jsx`: React entry point.
 
 ## Reference coverage and model boundaries
@@ -58,7 +66,7 @@ The catalog is complete, but this is not exact feature parity with every advance
 
 Primary tax sources: [IRS 2026 thresholds](https://www.irs.gov/irb/2025-45_IRB), [IRS Publication 590-B](https://www.irs.gov/publications/p590b). Catalog source: [Calculator.net financial sitemap](https://www.calculator.net/sitemap.html).
 
-Original HTML and Markdown files remain as reference. The original nonfinancial formulas are unchanged.
+Original HTML and Markdown files remain as reference. Check the current tests for model boundaries.
 
 ## Fitness and health calculators
 
@@ -70,9 +78,9 @@ Health tests cover all default modes, unit equivalence, BMI boundaries, leap-yea
 
 ## Publication preparation
 
-About, Contact, Privacy, Terms, Disclaimer and Editorial Policy pages are linked in the footer. Detailed calculators include reproducible sample calculations and contextual FAQs. `npm run build` now generates complete initial HTML for 146 canonical routes, not just an empty SPA shell. The demo disables search indexing. See [DEPLOYMENT.md](DEPLOYMENT.md) for required production identity, policy review, hosting configuration and future AdSense setup. `npm run build:release` validates those settings before building. AdSense approval is not guaranteed.
+About, Contact, Privacy, Terms, Disclaimer and Editorial Policy pages are linked in the footer. Detailed calculators include reproducible sample calculations and contextual FAQs. `npm run build` now generates complete initial HTML for all canonical routes, not just an empty SPA shell. The demo disables search indexing. See [DEPLOYMENT.md](DEPLOYMENT.md) for required production identity, policy review, hosting configuration and future AdSense setup. `npm run build:release` validates those settings before building. AdSense approval is not guaranteed.
 
 
 ## SEO verification
 
-Run `npm run build` then `npm run check:build` to regenerate [the route inventory](SEO-ROUTES.md). Run `npm run check:browser` with Chrome installed (set CHROME_BIN outside the default Windows path). See [SEO audit](SEO-AUDIT.md).
+Build to refresh the route counts, then run the verification commands above. See [SEO verification](SEO-AUDIT.md) and [the page inventory](SEO-ROUTES.md).

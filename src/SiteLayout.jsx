@@ -9,9 +9,9 @@ function localClick(event, action) {
   if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); action(); }
 }
 function Brand({ onHome }) {
-  return <a href={sitePath('/')} className="site-brand" aria-label="CalculatorLink home" onClick={event => localClick(event, onHome)}>
+  return <a href={sitePath('/')} className="site-brand" aria-label="CalculatorLinks home" onClick={event => localClick(event, onHome)}>
     <img className="brand-icon" src={sitePath('/apple-touch-icon.png')} width="40" height="40" alt="" />
-    <span>Calculator<span className="brand-accent">Link</span></span>
+    <span>Calculator<span className="brand-accent">Links</span></span>
   </a>;
 }
 function ThemeToggle() {
@@ -19,7 +19,7 @@ function ThemeToggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
-    try { localStorage.setItem('calculatorlink.theme', next); } catch { /* Session only */ }
+    try { localStorage.setItem('calculatorlinks.theme', next); } catch { /* Session only */ }
   }
   return <button className="theme-toggle" type="button" onClick={toggleTheme}>
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none">
@@ -58,7 +58,7 @@ export function SiteFooter({ onCategory, onHome, navigate }) {
         <div className="footer-about"><h2>Made for everyday use</h2><p>Explore the formulas, compare scenarios, and see how your numbers add up.</p><p className="footer-assumptions">Results depend on the inputs and assumptions shown in each calculator.</p></div>
       </div>
       <nav className="footer-policy-links" aria-label="Policies and contact">{Object.entries(pages).map(([id, page]) => <a key={id} href={sitePath(`/${id}.html`)}>{page.title}</a>)}<a href={sitePath('/sitemap.html')}>Sitemap</a></nav>
-      <div className="footer-bottom"><p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> CalculatorLink. All rights reserved.</p><button type="button" onClick={() => { window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); document.querySelector('.site-header .site-brand')?.focus({ preventScroll: true }); }}>Back to top <span aria-hidden="true">↑</span></button></div>
+      <div className="footer-bottom"><p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> CalculatorLinks. All rights reserved.</p><button type="button" onClick={() => { window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); document.querySelector('.site-header .site-brand')?.focus({ preventScroll: true }); }}>Back to top <span aria-hidden="true">↑</span></button></div>
     </div>
   </footer>;
 }
