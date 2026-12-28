@@ -10,7 +10,7 @@ The local demo is prepared for deployment, but it must not be submitted to AdSen
 
 Use [the example configuration](src/site-config.production.example.json) as a field checklist. Only [site-config.json](src/site-config.json) is loaded. Do not put secrets in these files. Fill the empty origin and replace every angle-bracket placeholder with confirmed public information. The origin is a bare HTTPS URL. The policy date uses YYYY-MM-DD. Log and contact retention must describe actual practice. Verify the mailbox can receive mail.
 
-Keep demo true and policiesReviewed false until the domain, ownership, provider details and policies have been verified. During preview, leave origin empty for the GitHub project path. No domain or hosting subscription is configured by these commands.
+Keep demo true and policiesReviewed false until the domain, ownership, provider details and policies have been verified. A planned origin is ignored during demo builds. No domain or hosting subscription is configured by these commands.
 
 ## Before uploading
 
@@ -39,9 +39,9 @@ All detailed calculation modes have a reproducible worked example, visible input
 
 ## GitHub Pages preview
 
-The GitHub Pages workflow runs tests and build:release on main pushes or manual runs. Only a passing release can upload dist. Demo or incomplete configurations block publication. Select GitHub Actions as the Pages source.
+Set the Pages source to GitHub Actions. On a main push or manual run, the workflow checks the actual Pages destination before uploading dist. With demo set to true, only https://drupalninja1.github.io/calchub/ is allowed. The preview is publicly accessible with noindex. Never include private data.
 
-The default preview URL is https://drupalninja1.github.io/calchub/. Run `npm run build`, `npm run check:build` and `npm run preview` and open http://127.0.0.1:4173/calchub/. Local development uses /. For the custom domain, set `origin` in `src/site-config.json` to the confirmed HTTPS origin only when the domain is connected and HTTPS works. This value takes precedence over the preview URL. Complete the privacy and review settings above and run `npm run build:release`. Every workflow build requires confirmed production settings. The project robots.txt cannot control the github.io host root.
+Run `npm run build`, `npm run check:build -- --pages-preview` and `npm run preview` to check http://127.0.0.1:4173/calchub/. Development uses /. Once the custom domain is connected, only a verified production configuration matching the Pages destination can be published. The release path always runs `npm run build:release`. A failed release never falls back to a demo.
 
 ## Release from the project directory
 

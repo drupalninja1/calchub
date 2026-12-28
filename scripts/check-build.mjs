@@ -21,6 +21,12 @@ function one(html,pattern,path) {
   assert.equal(matches.length,1,path+' expected one '+pattern);
   return htmlText(matches[0][1]);
 }
+if(process.argv.includes('--pages-preview')){
+  assert.equal(config.demo,true);
+  assert.equal(preview,true);
+  assert.equal(origin,'https://drupalninja1.github.io/calchub');
+  assert.equal(prefix,'/calchub');
+}
 if(process.argv.includes('--release')){
   assert.equal(preview,false,'Release cannot be a preview');
   assert.match(new URL(config.origin).hostname,/\.[a-z][a-z0-9-]+$/i,'Release requires a custom DNS hostname');
@@ -88,6 +94,7 @@ try {
   }
   assert.match(robots,/User-agent: \*\s+Allow: \//);
   assert.doesNotMatch(robots,/Disallow:/i);
+  if (preview) assert.doesNotMatch(robots,/^Sitemap:/im);
   if (!preview) assert.ok(robots.includes('Sitemap: '+origin+'/sitemap.xml'));
   assert.match(sitemap,/^<\?xml .*<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">.*<\/urlset>\s*$/s);
   assert.deepEqual([...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m=>m[1]),routes.map(r=>origin+r.path));
